@@ -71,13 +71,22 @@ export function ProjectsSection() {
     {
       title: 'Yard Picker Pro',
       description:
-        "Tells junkyard pickers which cars and parts are worth pulling, with the profit math shown. Claude picks the most profitable parts for each vehicle, and each one is priced against live eBay data and the yard's own part prices, net of labor, fees and shipping. It's a full product with user accounts, a metered credit system with Stripe Checkout, a rate-limited server-side AI proxy, error monitoring and automatic deploys from GitHub.",
+        "Tells junkyard pickers which cars and parts are worth pulling, with the profit math shown. Paste a Pick Your Part yard's inventory and Claude ranks the five most profitable parts on each car, priced against live eBay listings and the yard's own part prices, net of labor, fees and shipping. A photo of the VIN plate is read by Claude and decoded through NHTSA, and a tracker follows each part from pulled to sold. It runs as a TypeScript Cloudflare Worker with D1, with accounts confirmed by email, free monthly analyses, rate limits and a daily cap on AI spend, all built to fit the Workers free plan.",
       image: '/projects/yard-picker-pro.webp',
       imageAlt:
         'Yard Picker Pro add-a-car screen with a Scan VIN button and VIN, year, make and model fields',
-      technologies: ['PHP', 'MySQL', 'JavaScript', 'Claude API', 'eBay API', 'Stripe', 'Sentry'],
+      technologies: [
+        'TypeScript',
+        'Cloudflare Workers',
+        'D1',
+        'Claude API',
+        'eBay API',
+        'Resend',
+        'Sentry',
+      ],
       status: 'In development',
       github: 'https://github.com/dcrivac/yard-picker-pro',
+      live: 'https://yardpicker.crivac.com/',
       featured: true,
     },
     {
