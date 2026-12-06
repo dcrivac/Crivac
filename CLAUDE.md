@@ -54,6 +54,7 @@ Pull requests only build, so a broken build shows up before merge.
   at Yard Picker Pro's own domain, or eBay can disable the app's keys.
 - The old `POST /api/generate` proxy to Anthropic was removed because it was open to anyone.
   Don't add a route that spends an API key without auth and a rate limit.
+- `public/404.html` is the not-found page (`not_found_handling: "404-page"` in `wrangler.jsonc`).
 - `public/_redirects` sends the old `/yp2.html` to Yard Picker Pro's own domain.
 - `public/robots.txt` and `public/sitemap.xml` are for Google. The site is one page, so the
   sitemap lists only `https://crivac.com/`. Add a URL there only for a real page that returns 200.
