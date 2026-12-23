@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { motion, AnimatePresence, useMotionValue, useSpring } from 'framer-motion'
 import { Button } from './ui/button'
 import { ArrowDown, Github, Mail } from 'lucide-react'
+import { useReducedMotion } from '../hooks/useReducedMotion'
 
 export function HeroSection() {
   const titles = [
@@ -13,6 +14,7 @@ export function HeroSection() {
     'Full-Stack Builder',
   ]
   const [currentTitleIndex, setCurrentTitleIndex] = useState(0)
+  const reduceMotion = useReducedMotion()
   const mouseX = useMotionValue(0)
   const mouseY = useMotionValue(0)
 
@@ -21,14 +23,16 @@ export function HeroSection() {
   const smoothMouseY = useSpring(mouseY, springConfig)
 
   useEffect(() => {
+    if (reduceMotion) return
     const interval = setInterval(() => {
       setCurrentTitleIndex((prev) => (prev + 1) % titles.length)
     }, 3000)
 
     return () => clearInterval(interval)
-  }, [])
+  }, [reduceMotion])
 
   const handleMouseMove = (e: React.MouseEvent) => {
+    if (reduceMotion) return
     const rect = e.currentTarget.getBoundingClientRect()
     mouseX.set(e.clientX - rect.left)
     mouseY.set(e.clientY - rect.top)
@@ -37,7 +41,7 @@ export function HeroSection() {
   const scrollToProjects = () => {
     const element = document.getElementById('projects')
     if (element) {
-      element.scrollIntoView({ behavior: 'smooth' })
+      element.scrollIntoView()
     }
   }
 
@@ -66,7 +70,7 @@ export function HeroSection() {
 
       {/* Enhanced particle system */}
       <div className="absolute inset-0">
-        {[...Array(30)].map((_, i) => (
+        {[...Array(reduceMotion ? 0 : 30)].map((_, i) => (
           <motion.div
             key={i}
             className="absolute h-1 w-1 rounded-full bg-white/30"
@@ -169,11 +173,11 @@ export function HeroSection() {
           >
             <Button
               onClick={scrollToProjects}
-              className="group relative overflow-hidden rounded-lg bg-gradient-to-r from-emerald-500 to-emerald-600 px-8 py-3 text-white shadow-lg shadow-emerald-500/50 transition-all duration-300"
+              className="group relative overflow-hidden rounded-lg bg-gradient-to-r from-emerald-500 to-emerald-600 px-8 py-3 text-black shadow-lg shadow-emerald-500/50 transition-all duration-300 focus-visible:ring-white"
             >
               <span className="relative z-10">View My Work</span>
               <motion.div
-                className="absolute inset-0 bg-gradient-to-r from-emerald-600 to-emerald-700"
+                className="absolute inset-0 bg-gradient-to-r from-emerald-400 to-emerald-500"
                 initial={{ x: '-100%' }}
                 whileHover={{ x: 0 }}
                 transition={{ duration: 0.3 }}
@@ -211,23 +215,23 @@ export function HeroSection() {
             </div>
           </motion.div>
         </motion.div>
-
-        {/* Animated scroll indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5 }}
-          className="absolute bottom-8 left-1/2 -translate-x-1/2 transform"
-        >
-          <motion.div
-            animate={{ y: [0, 15, 0] }}
-            transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-            className="text-white/60 drop-shadow-[0_0_10px_rgba(16,185,129,0.5)]"
-          >
-            <ArrowDown className="h-6 w-6" />
-          </motion.div>
-        </motion.div>
       </div>
+
+      {/* Animated scroll indicator */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.5 }}
+        className="pointer-events-none absolute bottom-8 left-1/2 z-10 -translate-x-1/2 transform [@media(max-height:500px)]:hidden"
+      >
+        <motion.div
+          animate={reduceMotion ? undefined : { y: [0, 15, 0] }}
+          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+          className="text-white/60 drop-shadow-[0_0_10px_rgba(16,185,129,0.5)]"
+        >
+          <ArrowDown className="h-6 w-6" />
+        </motion.div>
+      </motion.div>
 
       <style>{`
         @keyframes gradient {
