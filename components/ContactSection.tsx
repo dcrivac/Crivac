@@ -130,11 +130,14 @@ export function ContactSection() {
               <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                 <div className="grid gap-4 md:grid-cols-2">
                   <div>
-                    <label className="mb-2 block text-sm text-gray-300">First Name</label>
+                    <label htmlFor="firstName" className="mb-2 block text-sm text-gray-300">
+                      First Name
+                    </label>
                     <Input
+                      id="firstName"
                       {...register('firstName')}
                       placeholder="Your first name"
-                      className="border-white/20 bg-black/50 text-white placeholder:text-gray-500 focus:border-emerald-500"
+                      className="border-white/20 bg-black/50 text-white placeholder:text-gray-500 focus-visible:border-emerald-500"
                       disabled={isSubmitting}
                     />
                     {errors.firstName && (
@@ -142,11 +145,14 @@ export function ContactSection() {
                     )}
                   </div>
                   <div>
-                    <label className="mb-2 block text-sm text-gray-300">Last Name</label>
+                    <label htmlFor="lastName" className="mb-2 block text-sm text-gray-300">
+                      Last Name
+                    </label>
                     <Input
+                      id="lastName"
                       {...register('lastName')}
                       placeholder="Your last name"
-                      className="border-white/20 bg-black/50 text-white placeholder:text-gray-500 focus:border-emerald-500"
+                      className="border-white/20 bg-black/50 text-white placeholder:text-gray-500 focus-visible:border-emerald-500"
                       disabled={isSubmitting}
                     />
                     {errors.lastName && (
@@ -156,12 +162,15 @@ export function ContactSection() {
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm text-gray-300">Email</label>
+                  <label htmlFor="email" className="mb-2 block text-sm text-gray-300">
+                    Email
+                  </label>
                   <Input
+                    id="email"
                     {...register('email')}
                     type="email"
                     placeholder="your.email@example.com"
-                    className="border-white/20 bg-black/50 text-white placeholder:text-gray-500 focus:border-emerald-500"
+                    className="border-white/20 bg-black/50 text-white placeholder:text-gray-500 focus-visible:border-emerald-500"
                     disabled={isSubmitting}
                   />
                   {errors.email && (
@@ -170,11 +179,14 @@ export function ContactSection() {
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm text-gray-300">Subject</label>
+                  <label htmlFor="subject" className="mb-2 block text-sm text-gray-300">
+                    Subject
+                  </label>
                   <Input
+                    id="subject"
                     {...register('subject')}
                     placeholder="Project discussion"
-                    className="border-white/20 bg-black/50 text-white placeholder:text-gray-500 focus:border-emerald-500"
+                    className="border-white/20 bg-black/50 text-white placeholder:text-gray-500 focus-visible:border-emerald-500"
                     disabled={isSubmitting}
                   />
                   {errors.subject && (
@@ -183,12 +195,15 @@ export function ContactSection() {
                 </div>
 
                 <div>
-                  <label className="mb-2 block text-sm text-gray-300">Message</label>
+                  <label htmlFor="message" className="mb-2 block text-sm text-gray-300">
+                    Message
+                  </label>
                   <Textarea
+                    id="message"
                     {...register('message')}
                     placeholder="Tell me about your project..."
                     rows={5}
-                    className="resize-none border-white/20 bg-black/50 text-white placeholder:text-gray-500 focus:border-emerald-500"
+                    className="resize-none border-white/20 bg-black/50 text-white placeholder:text-gray-500 focus-visible:border-emerald-500"
                     disabled={isSubmitting}
                   />
                   {errors.message && (
@@ -199,7 +214,7 @@ export function ContactSection() {
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full bg-emerald-500 py-3 text-white hover:bg-emerald-600 disabled:opacity-50"
+                  className="w-full bg-emerald-500 py-3 text-black hover:bg-emerald-400 focus-visible:ring-white disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>
@@ -270,7 +285,7 @@ export function ContactSection() {
                     viewport={{ once: true }}
                     whileHover={{ scale: 1.1 }}
                     whileTap={{ scale: 0.95 }}
-                    className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/10 text-white transition-all duration-300 hover:bg-emerald-500 hover:text-white"
+                    className="flex h-12 w-12 items-center justify-center rounded-lg bg-white/10 text-white transition-all duration-300 hover:bg-emerald-500 hover:text-black"
                   >
                     <social.icon className="h-5 w-5" />
                   </motion.a>
