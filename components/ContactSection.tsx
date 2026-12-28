@@ -137,7 +137,7 @@ export function ContactSection() {
                       id="firstName"
                       {...register('firstName')}
                       placeholder="Your first name"
-                      className="border-white/20 bg-black/50 text-white placeholder:text-gray-500 focus-visible:border-emerald-500"
+                      className="bg-black/50 text-white placeholder:text-gray-400 dark:border-white/40 dark:focus-visible:border-emerald-500"
                       disabled={isSubmitting}
                     />
                     {errors.firstName && (
@@ -152,7 +152,7 @@ export function ContactSection() {
                       id="lastName"
                       {...register('lastName')}
                       placeholder="Your last name"
-                      className="border-white/20 bg-black/50 text-white placeholder:text-gray-500 focus-visible:border-emerald-500"
+                      className="bg-black/50 text-white placeholder:text-gray-400 dark:border-white/40 dark:focus-visible:border-emerald-500"
                       disabled={isSubmitting}
                     />
                     {errors.lastName && (
@@ -170,7 +170,7 @@ export function ContactSection() {
                     {...register('email')}
                     type="email"
                     placeholder="your.email@example.com"
-                    className="border-white/20 bg-black/50 text-white placeholder:text-gray-500 focus-visible:border-emerald-500"
+                    className="bg-black/50 text-white placeholder:text-gray-400 dark:border-white/40 dark:focus-visible:border-emerald-500"
                     disabled={isSubmitting}
                   />
                   {errors.email && (
@@ -186,7 +186,7 @@ export function ContactSection() {
                     id="subject"
                     {...register('subject')}
                     placeholder="Project discussion"
-                    className="border-white/20 bg-black/50 text-white placeholder:text-gray-500 focus-visible:border-emerald-500"
+                    className="bg-black/50 text-white placeholder:text-gray-400 dark:border-white/40 dark:focus-visible:border-emerald-500"
                     disabled={isSubmitting}
                   />
                   {errors.subject && (
@@ -203,7 +203,7 @@ export function ContactSection() {
                     {...register('message')}
                     placeholder="Tell me about your project..."
                     rows={5}
-                    className="resize-none border-white/20 bg-black/50 text-white placeholder:text-gray-500 focus-visible:border-emerald-500"
+                    className="resize-none bg-black/50 text-white placeholder:text-gray-400 dark:border-white/40 dark:focus-visible:border-emerald-500"
                     disabled={isSubmitting}
                   />
                   {errors.message && (
