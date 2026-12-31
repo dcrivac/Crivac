@@ -1,0 +1,1 @@
+The thirteen Lucide icons the site uses, 24px with a 2px stroke. Their ink is set to `color-emerald-400` (#00d492). For white icons, change the `stroke` value or use `Icons` from the bundle, which takes the text color. Icons are by Lucide, under the ISC License.

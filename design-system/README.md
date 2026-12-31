@@ -1,0 +1,50 @@
+# Design system
+
+The source of the **Crivac Creations** design system, a private Claude artifact that documents this
+site's look: tokens, components, icons and writing rules. It is not part of the site. The site build
+skips this folder, and nothing here is deployed.
+
+The site leads. Change the look in the site's `components/` first, then bring this up to date.
+
+## Files
+
+| Path | What it is |
+|---|---|
+| `src/parts.tsx` | The components, copied from the site's sections and given props |
+| `src/index.tsx` | What the bundle exports. `Button`, `Card`, `Input` and `Textarea` come straight from `components/ui` |
+| `scripts/tokens.mjs` | Every token and its usage note. Color values come from `globals.css` and Tailwind's palette |
+| `project/` | What the artifact holds: the brand book (`README.md`), a README and preview per component, `index.d.ts` |
+| `icons/` | The Lucide icons in the artifact's Icons group. Project images come from `public/projects/` |
+
+`project/tokens.json`, `project/components/bundle.*` and `project/components/lib/` are built, so git
+ignores them.
+
+## Commands
+
+Needs Node 22 or later. Run `npm ci` in the repo root first, then in this folder:
+
+```bash
+npm ci
+npm run build    # tokens.json, bundle.js, bundle.css
+npm run render   # a picture of every preview in shots/, and updates the preview heights
+npm run check    # builds both, then compares the design system with the site
+```
+
+`check` compares buttons, fields, icon links and nav links with the built site, including hover and
+focus. It also tests the nav menu, Reduce Motion, and that components follow their tokens. It does not
+compare cards, headings, badges or the hero layout: look at those in `shots/`.
+
+On your own computer, run `npx playwright install chromium` once. Claude Code on the web already has
+the browser, for the exact Playwright version pinned here.
+
+## Update the artifact
+
+1. Change `src/`, `scripts/tokens.mjs` and the docs in `project/` to match the site. In `tokens.mjs`,
+   also set `ref` and `synced` near the end. Contrast ratios in the notes are typed by hand, so
+   measure them again when a color changes.
+2. Run `npm run build`, `npm run render` and `npm run check`. Look at `shots/`.
+3. Ask Claude to update the "Crivac Creations" design system artifact from `design-system/project/`.
+   The artifact can be edited in the browser too, so compare its files with these before replacing any.
+   Save `design-system.json` last, starting from the artifact's current copy, and commit the result here.
+
+This repo is public and the artifact is private, so keep the artifact's link out of here.

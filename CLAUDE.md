@@ -62,6 +62,12 @@ Pull requests only build, so a broken build shows up before merge.
   Workers template, scoped to this account and the crivac.com zone).
 - The site moved off SiteGround in Nov 2026. The old `SSH_*` / `REMOTE_PATH` secrets are unused.
 
+## Design system
+`design-system/` is the source of the "Crivac Creations" design system, a private Claude artifact that
+documents this site's look. It isn't deployed: `tsconfig.json` and the `@source not` line in
+`components/styles/globals.css` keep it out of the site build. After changing the site's look, follow
+`design-system/README.md` to update it. `npm run check` in that folder shows where the two differ.
+
 ## Editing on the go
 This repo is connected to Claude Code on the web (claude.ai/code). From a phone or browser:
 describe the change, let Claude commit to `main`, and the deploy pipeline publishes it.

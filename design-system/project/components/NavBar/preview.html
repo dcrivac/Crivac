@@ -1,0 +1,12 @@
+<!-- @dsCard group="Page" width=960 height=454 -->
+<!doctype html>
+<html lang="en"><body style="margin:0">
+<div class="dark bg-black text-white " id="root"></div>
+<script>
+const h = React.createElement, C = window.Crivac, I = C.Icons;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'space-y-4' },
+  h(C.NavBar, { brand: 'Crivac Creations', items: ['home', 'about', 'skills', 'projects', 'contact'], className: 'relative' }),
+  h('div', { className: 'bg-gray-900' }, h(C.NavBar, { brand: 'Crivac Creations', items: ['home', 'about', 'skills', 'projects', 'contact'], scrolled: true, className: 'relative' })),
+  h('div', { className: 'mx-auto w-[390px] rounded-lg border border-white/10 bg-gray-900' }, h(C.NavBar, { brand: 'Crivac Creations', items: ['home', 'about', 'skills', 'projects', 'contact'], defaultMenuOpen: true, className: 'relative' }))));
+</script>
+</body></html>

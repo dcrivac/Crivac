@@ -1,0 +1,18 @@
+<!-- @dsCard group="Page" width=960 height=540 -->
+<!doctype html>
+<html lang="en"><body style="margin:0">
+<div class="dark bg-black text-white " id="root"></div>
+<script>
+const h = React.createElement, C = window.Crivac, I = C.Icons;
+ReactDOM.createRoot(document.getElementById('root')).render(h(C.Hero, {
+  className: 'min-h-[540px]',
+  greeting: "Hello, I'm", name: 'David Kenji Crivac',
+  titles: ['macOS & iOS Developer', 'Swift & SwiftUI Engineer', 'Indie App Developer', 'Full-Stack Builder'],
+  lead: 'I build native apps for Mac and iPhone in Swift and SwiftUI, along with the web tools and backends behind them. Each one starts with a real problem and ships with tests, licensing and deployment.',
+  onMore: () => {},
+}, h(C.BrandButton, null, 'View My Work'),
+  h('div', { className: 'flex items-center space-x-4' },
+    h(C.IconLink, { icon: I.Github, label: 'GitHub', href: '#' }),
+    h(C.IconLink, { icon: I.Mail, label: 'Email', href: '#' }))));
+</script>
+</body></html>

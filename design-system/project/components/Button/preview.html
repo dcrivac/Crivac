@@ -1,0 +1,13 @@
+<!-- @dsCard group="Actions" height=123 -->
+<!doctype html>
+<html lang="en"><body style="margin:0">
+<div class="dark bg-black text-white p-6" id="root"></div>
+<script>
+const h = React.createElement, C = window.Crivac, I = C.Icons;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'space-y-4' },
+  h('div', { className: 'flex flex-wrap items-center gap-4' }, ['default', 'secondary', 'outline', 'ghost', 'link', 'destructive'].map((v) => h(C.Button, { key: v, variant: v }, v[0].toUpperCase() + v.slice(1)))),
+  h('div', { className: 'flex flex-wrap items-center gap-4' },
+    h(C.Button, { size: 'sm' }, 'Small'), h(C.Button, null, 'Default'), h(C.Button, { size: 'lg' }, 'Large'),
+    h(C.Button, { size: 'icon', 'aria-label': 'Email' }, h(I.Mail)), h(C.Button, { disabled: true }, 'Disabled'))));
+</script>
+</body></html>

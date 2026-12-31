@@ -1,0 +1,12 @@
+<!-- @dsCard group="Labels" height=72 -->
+<!doctype html>
+<html lang="en"><body style="margin:0">
+<div class="dark bg-black text-white p-6" id="root"></div>
+<script>
+const h = React.createElement, C = window.Crivac, I = C.Icons;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'flex flex-wrap items-center gap-6' },
+  h('div', { className: 'flex gap-2' }, ['Swift', 'SwiftUI', 'Vision'].map((t) => h(C.TechChip, { key: t }, t))),
+  h('div', { className: 'flex gap-2' }, ['Flutter', 'Dart'].map((t) => h(C.TechChip, { key: t, variant: 'skill' }, t))),
+  h('div', { className: 'flex gap-1' }, ['PHP', 'WordPress'].map((t) => h(C.TechChip, { key: t, variant: 'tag' }, t)))));
+</script>
+</body></html>

@@ -1,0 +1,9 @@
+<!-- @dsCard group="Labels" height=62 -->
+<!doctype html>
+<html lang="en"><body style="margin:0">
+<div class="dark bg-gray-900 text-white p-6" id="root"></div>
+<script>
+const h = React.createElement, C = window.Crivac, I = C.Icons;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'flex flex-wrap items-center gap-4' }, ['Shipped', 'In development', 'Personal tool'].map((s) => h(C.StatusBadge, { key: s, status: s }))));
+</script>
+</body></html>
