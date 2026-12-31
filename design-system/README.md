@@ -8,13 +8,13 @@ The site leads. Change the look in the site's `components/` first, then bring th
 
 ## Files
 
-| Path | What it is |
-|---|---|
-| `src/parts.tsx` | The components, copied from the site's sections and given props |
-| `src/index.tsx` | What the bundle exports. `Button`, `Card`, `Input` and `Textarea` come straight from `components/ui` |
-| `scripts/tokens.mjs` | Every token and its usage note. Color values come from `globals.css` and Tailwind's palette |
-| `project/` | What the artifact holds: the brand book (`README.md`), a README and preview per component, `index.d.ts` |
-| `icons/` | The Lucide icons in the artifact's Icons group. Project images come from `public/projects/` |
+| Path                 | What it is                                                                                              |
+| -------------------- | ------------------------------------------------------------------------------------------------------- |
+| `src/parts.tsx`      | The components, copied from the site's sections and given props                                         |
+| `src/index.tsx`      | What the bundle exports. `Button`, `Card`, `Input` and `Textarea` come straight from `components/ui`    |
+| `scripts/tokens.mjs` | Every token and its usage note. Color values come from `globals.css` and Tailwind's palette             |
+| `project/`           | What the artifact holds: the brand book (`README.md`), a README and preview per component, `index.d.ts` |
+| `icons/`             | The Lucide icons in the artifact's Icons group. Project images come from `public/projects/`             |
 
 `project/tokens.json`, `project/components/bundle.*` and `project/components/lib/` are built, so git
 ignores them.
