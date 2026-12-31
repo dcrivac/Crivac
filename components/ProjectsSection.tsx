@@ -2,7 +2,8 @@
 
 import { motion } from 'framer-motion'
 import { Card } from './ui/card'
-import { Button } from './ui/button'
+import { buttonVariants } from './ui/button'
+import { cn } from './ui/utils'
 import { ExternalLink, Github } from 'lucide-react'
 import { ImageWithFallback } from './figma/ImagineWithFallback'
 
@@ -184,7 +185,7 @@ export function ProjectsSection() {
                         aria-label={`${project.title} source on GitHub`}
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.95 }}
-                        className="flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white transition-all duration-300 hover:bg-emerald-500"
+                        className="flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white transition-all duration-300 hover:bg-emerald-500 hover:text-black"
                       >
                         <Github className="h-5 w-5" />
                       </motion.a>
@@ -195,7 +196,7 @@ export function ProjectsSection() {
                         aria-label={`Open ${project.title}`}
                         whileHover={{ scale: 1.1 }}
                         whileTap={{ scale: 0.95 }}
-                        className="flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white transition-all duration-300 hover:bg-emerald-500"
+                        className="flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white transition-all duration-300 hover:bg-emerald-500 hover:text-black"
                       >
                         <ExternalLink className="h-5 w-5" />
                       </motion.a>
@@ -248,7 +249,7 @@ export function ProjectsSection() {
               transition={{ delay: index * 0.1, duration: 0.6 }}
               viewport={{ once: true }}
             >
-              <Card className="group h-full border-white/10 bg-black/30 transition-all duration-300 hover:border-white/30">
+              <Card className="group h-full overflow-hidden border-white/10 bg-black/30 transition-all duration-300 hover:border-white/30">
                 <div className="relative overflow-hidden">
                   <ImageWithFallback
                     src={project.image}
@@ -261,7 +262,7 @@ export function ProjectsSection() {
                       <a
                         href={project.github}
                         aria-label={`${project.title} source on GitHub`}
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white transition-all duration-300 hover:bg-emerald-500"
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white transition-all duration-300 hover:bg-emerald-500 hover:text-black"
                       >
                         <Github className="h-4 w-4" />
                       </a>
@@ -270,7 +271,7 @@ export function ProjectsSection() {
                       <a
                         href={project.live}
                         aria-label={`Open ${project.title}`}
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white transition-all duration-300 hover:bg-emerald-500"
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white transition-all duration-300 hover:bg-emerald-500 hover:text-black"
                       >
                         <ExternalLink className="h-4 w-4" />
                       </a>
@@ -309,12 +310,17 @@ export function ProjectsSection() {
           viewport={{ once: true }}
           className="mt-12 text-center"
         >
-          <Button
-            variant="outline"
-            className="border-emerald-500/50 px-8 py-3 text-emerald-400 hover:bg-emerald-500/10"
+          <a
+            href="https://github.com/dcrivac?tab=repositories"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={cn(
+              buttonVariants({ variant: 'outline' }),
+              'px-8 py-3 text-emerald-400 hover:text-emerald-400 dark:border-emerald-500/50 dark:hover:bg-emerald-500/10'
+            )}
           >
-            View All Projects
-          </Button>
+            View More on GitHub
+          </a>
         </motion.div>
       </div>
     </section>
