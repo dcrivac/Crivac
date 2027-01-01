@@ -7,7 +7,7 @@ const navLinks: [label: string, href: string][] = [
   ['Contact', '/contact'],
 ]
 
-const tagline = 'Apps and games, made with care and Claude.'
+const tagline = 'Quality apps and games, built with Claude.'
 
 async function openHome(page: Page) {
   await page.goto('/')

@@ -270,7 +270,7 @@ export const apps: StudioApp[]
 
 - [ ] **Step 2: Run `npm run build && npm run test:e2e -- pages`.** Expected: FAIL.
 
-- [ ] **Step 3: Implement** to the spec's two sketches. Tagline under the studio name, verbatim: "Apps and games, made with care and Claude." Cards use the kit's `ProjectCard` classes, with the lift done in CSS under `motion-safe:`. The card title is the link and its `::after` covers the card. `DetailsList` takes `{ label; value; href? }[]` and skips missing rows; Support is `/contact?subject=<app name>`. The "Made with Claude" section shows `app.claude` and links to `/how-i-build`.
+- [ ] **Step 3: Implement** to the spec's two sketches. Tagline under the studio name, verbatim: "Quality apps and games, built with Claude." Cards use the kit's `ProjectCard` classes, with the lift done in CSS under `motion-safe:`. The card title is the link and its `::after` covers the card. `DetailsList` takes `{ label; value; href? }[]` and skips missing rows; Support is `/contact?subject=<app name>`. The "Made with Claude" section shows `app.claude` and links to `/how-i-build`.
 
 - [ ] **Step 4: Run the same command.** Expected: PASS. **Step 5: Commit** "Add home and app pages".
 

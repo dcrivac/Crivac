@@ -65,7 +65,7 @@ Nav: Apps (to the home page list), How I Build, About, Contact.
 Crivac Creations              Apps  How I Build  About  Contact
 
                      Crivac Creations
-          Apps and games, made with care and Claude.
+          Quality apps and games, built with Claude.
                        [ Get Clipso ]
 
   Clipso  (Shipped)
