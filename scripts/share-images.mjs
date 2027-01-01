@@ -1,11 +1,13 @@
 // Makes the 1200x630 pictures shown when a page is shared. Run `npm run share-images` after
-// changing an app's name, tagline or card picture, then commit public/share/. Run it on a Mac,
-// so the text is set in the same font. Not part of the site build.
+// changing an app's name, tagline, caption or card picture, then commit public/share/ and
+// scripts/share-images.json (a unit test compares that record with the current data). Run it on a
+// Mac, so the text is set in the same font. Not part of the site build.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
 import sharp from 'sharp'
 import { apps } from '../src/data/apps.ts'
 import { studioName, tagline } from '../src/data/site.ts'
+import { shareRecord } from './share-record.ts'
 
 const root = new URL('../', import.meta.url)
 const out = new URL('public/share/', root)
@@ -106,3 +108,9 @@ try {
 } finally {
   await browser.close()
 }
+
+// Written last, so a run that stops part way leaves the unit test asking for another.
+await writeFile(
+  new URL('scripts/share-images.json', root),
+  `${JSON.stringify(await shareRecord(), null, 2)}\n`
+)

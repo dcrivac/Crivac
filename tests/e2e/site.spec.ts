@@ -153,7 +153,11 @@ test.describe('search and share tags', () => {
   })
 
   test('the not-found page may not be indexed', async ({ page, request }) => {
-    expect((await head(page, join(dist, '404.html'))).robots).toEqual(['noindex'])
+    const tags = await head(page, join(dist, '404.html'))
+    expect(tags.robots).toEqual(['noindex'])
+    // A page that must not be indexed has no address of its own to give.
+    expect(tags.canonical).toEqual([])
+    expect(tags.ogUrl).toEqual([])
     const response = await request.get('/no-such-page', { maxRedirects: 0 })
     expect(response.status()).toBe(404)
     expect((await response.text()).includes('<meta name="robots" content="noindex">')).toBe(true)
@@ -229,11 +233,15 @@ for (const address of shared) {
       const hrefs = await page
         .locator('a[href]')
         .evaluateAll((links) => links.map((link) => link.getAttribute('href')!))
-      // Other sites are left out so the tests do not depend on the network.
-      const own = new Set(hrefs.filter((href) => /^[/#]/.test(href)))
+      // Resolved first, so a full address to this site is checked too. Other sites are left out
+      // so the tests do not depend on the network.
+      const own = new Map(
+        hrefs
+          .map((href) => [href, new URL(href, `${site}${address}`)] as const)
+          .filter(([, target]) => target.origin === site)
+      )
       expect(own.size).toBeGreaterThan(0)
-      for (const href of own) {
-        const target = new URL(href, `${site}${address}`)
+      for (const [href, target] of own) {
         const response = await request.get(target.pathname + target.search, { maxRedirects: 0 })
         expect(response.status(), href).toBe(200)
         if (target.hash) {
