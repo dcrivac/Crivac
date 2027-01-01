@@ -179,7 +179,7 @@ Start from the matching parts in `design-system/src/parts.tsx` and keep their cl
 
 - [ ] **Step 4: Implement.** Keep the current contact fields, limits and messages from `ContactSection.tsx`, and the kit's `FormField` markup. `NotifyForm` has one email field, a solid "Notify Me" button, and sends subject `Notify me: <appName>`. Show results in the page in an `aria-live="polite"` region, not a toast. Check Web3Forms' docs for the `botcheck` field name before using it. Mount `NotifyForm` on a temporary `src/pages/dev-notify.astro` so it can be tested; Task 5 removes it and points those tests at `/apps/quickroute`.
 
-- [ ] **Step 5: Write the privacy page.** It covers both forms: name, email, subject and message, or email and app name; used only to reply or to say an app is ready; delivered by Web3Forms to David's inbox; email to have it deleted; no analytics or ad cookies set by the site.
+- [ ] **Step 5: Write the privacy page.** It covers both forms: name, email, subject and message, or email and app name; used only to reply or to say an app is ready; delivered by Web3Forms to David's inbox; email to have it deleted; no ads and no analytics of my own, and what Cloudflare adds to the pages.
 
 - [ ] **Step 6: Run both suites.** Expected: PASS. **Step 7: Commit** "Add contact and notify forms".
 

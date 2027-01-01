@@ -23,7 +23,8 @@ people to use the apps, so availability for hire goes.
 
 - Work on the apps themselves. Each is its own project.
 - Accounts, payments or downloads hosted here. Apps sell through their own sites and stores.
-- A blog, a CMS, a light theme, a logo, or analytics.
+- A blog, a CMS, a light theme, a logo, or analytics of our own. (Cloudflare adds Web Analytics, a bot check
+  and a script for AI agents to the live pages; `/privacy` says so.)
 
 ## Anti-goals
 
@@ -55,7 +56,7 @@ or shows coins with cash value, a store or redemption.
 | `/how-i-build` | How David and Claude work |
 | `/about` | David, in a few sentences |
 | `/contact` | Support and general questions |
-| `/privacy` | What the two forms collect |
+| `/privacy` | What the two forms and Cloudflare collect |
 
 Nav: Apps (to the home page list), How I Build, About, Contact.
 
@@ -126,7 +127,8 @@ is made by Anthropic. Crivac Creations is independent and not affiliated with An
 - "Email Me When It's Ready": one email field, sent through the same service with the app's name in
   the subject. Requests land in David's inbox; there is no list or automatic sending. Both forms
   keep validation, loading, success and failure states, and add a hidden spam-trap field.
-- `/privacy` says what is collected, that Web3Forms delivers it, and how to ask for deletion.
+- `/privacy` says what is collected, that Web3Forms delivers it, what Cloudflare adds to the pages, and how to
+  ask for deletion.
 - The phone number is removed from the site.
 
 ## Look

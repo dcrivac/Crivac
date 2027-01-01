@@ -497,6 +497,24 @@ test.describe('on a 320px phone', () => {
   test.use({ viewport: { width: 320, height: 568 } })
 
   test('the result of sending is scrolled into view', async ({ page }) => {
+test('the privacy page says what Cloudflare adds to the pages', async ({ page }) => {
+  await page.goto('/privacy')
+  const main = page.getByRole('main')
+  for (const claim of [
+    'I have not added advertising, cookies or analytics of my own.',
+    'Web Analytics counts page views and measures how fast pages load.',
+    'the address of the page, the page you came from, load times and some details about your browser and device',
+    'Cloudflare says this uses no cookies and does not store your IP address.',
+    'It can set a cookie called cf_clearance, which holds the result.',
+    "If an agent uses one, the script can tell Cloudflare the tool's name and whether it worked.",
+    'Read the Cloudflare privacy policy.',
+  ]) {
+    await expect(main).toContainText(claim)
+  }
+  await expect(main).not.toContainText('I have not added any analytics')
+  await expect(main.locator('a[href="https://www.cloudflare.com/privacypolicy/"]')).toBeVisible()
+})
+
     reply = (route) => route.abort('internetdisconnected')
     await open(page, '/contact')
     await fillContact(page)
