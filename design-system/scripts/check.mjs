@@ -592,6 +592,10 @@ async function notifyFormWorks() {
   await press()
   expect('a wrong address is marked', await email.getAttribute('aria-invalid'), 'true')
   expect('a wrong address is not sent', await sent(), [])
+  if (problems.length) {
+    report('The notify form checks, sends once and shows the result', problems)
+    return browser.close() // the field is locked while it sends, so the rest can't run
+  }
   await email.fill('david@example.com')
   await form.evaluate((element) => {
     element.requestSubmit()

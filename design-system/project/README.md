@@ -72,7 +72,7 @@ The gaps recorded in the first version are fixed on the live site. One is left i
 - One family: the reader's own system font, from the `sans` stack. That is San Francisco on Apple devices. There is no web font to load.
 - Size does the work, not weight. Everything is regular (400) except buttons and the name in the nav bar (500). Never use bold.
 - The root size is 14px, so `body` is 14px and `small` is 12.25px. Do not go below `caption`.
-- Centre section titles and leads. Left-align everything inside cards, except skill cards. An app page opens with the app's name on the left, in `AppPageHeader`.
+- Centre section titles and leads. Left-align everything inside cards, except skill cards.
 
 ## Space and layout
 

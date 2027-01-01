@@ -41,11 +41,12 @@ npm run render   # a picture of every preview in shots/, and updates the preview
 npm run check    # builds both, then compares the design system with the site
 ```
 
-`check` compares each part with the same part on the built site, at 1280px and where it matters with
-hover and focus. It also tests the nav menu, the notify form, Reduce Motion, that components follow
-their tokens, and that form fields work with a form library. It reads styles, not pictures, and no
-phone widths, so look at `shots/` too. A line that starts with `FAIL` names what differs.
-`wait` marks a known difference that David has not decided on yet.
+`check` compares most parts the site uses with the built site, at 1280px and where it matters with
+hover and focus. It does not compare `FormStatus`, the base primitives or the parts the site does not
+use now, so look at those in `shots/`. It also tests the nav menu, the notify form, Reduce Motion, that
+components follow their tokens, and that form fields work with a form library. It reads styles, not
+pictures, and no phone widths. A line that starts with `FAIL` names what differs. `wait` marks a known
+difference that David has not decided on yet.
 
 On your own computer, run `npx playwright install chromium` once. Claude Code on the web already has
 the browser, for the exact Playwright version pinned here.
