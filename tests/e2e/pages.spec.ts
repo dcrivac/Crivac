@@ -2,6 +2,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { apps, type StudioApp } from '../../src/data/apps'
 
 const appPath = (app: StudioApp) => `/apps/${app.slug}`
+const storyPaths = ['/how-i-build', '/about']
 const gradient = (page: Page) => page.locator('[data-variant="gradient"]')
 const card = (page: Page, app: StudioApp) =>
   page.locator('[data-slot="card"]', { has: page.getByRole('link', { name: app.name }) })
@@ -245,7 +246,7 @@ for (const app of apps) {
 test('headings on black have the purple rule, and those on gray the emerald one', async ({
   page,
 }) => {
-  for (const path of ['/', '/apps/quickroute', '/contact', '/privacy']) {
+  for (const path of ['/', '/apps/quickroute', '/contact', '/privacy', ...storyPaths]) {
     await page.goto(path)
     const accents = await page
       .locator('[data-accent]')
@@ -323,7 +324,7 @@ test.describe('blocks that slide in', () => {
   test.describe('with JavaScript off', () => {
     test.use({ javaScriptEnabled: false })
 
-    for (const path of ['/', ...apps.map(appPath)]) {
+    for (const path of ['/', ...apps.map(appPath), ...storyPaths]) {
       test(`${path} can be read`, async ({ page }) => {
         await page.goto(path)
         const shown = await opacities(page)
@@ -425,10 +426,143 @@ test.describe('on a 320px phone', () => {
     })
   }
 
+  for (const path of storyPaths) {
+    test(`${path} does not scroll sideways`, async ({ page }) => {
+      await page.goto(path)
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      )
+      expect(overflow).toBe(0)
+    })
+  }
+
   test('the scroll arrow stays clear of the hero buttons', async ({ page }) => {
     await page.goto('/')
     const arrow = (await page.locator('a[href="#apps"]').boundingBox())!
     const email = (await page.getByRole('link', { name: 'Email', exact: true }).boundingBox())!
     expect(arrow.y).toBeGreaterThan(email.y + email.height)
   })
+})
+
+const stories = [
+  {
+    path: '/how-i-build',
+    title: 'How I Build | Crivac Creations',
+    description: 'I make the decisions. Claude helps me build and check the work.',
+    heading: 'How I Build',
+    sections: ['What I Decide', 'What Claude Does', 'How It Gets Checked'],
+    paragraphs: [
+      'I make the decisions. Claude helps me build and check the work.',
+      "I choose which apps to make, who they are for and what to leave out. I pick the names, the prices and the words on the page, and I decide when something is ready. An app that isn't finished says so on this site.",
+      'Claude works with me on the code, the tests and the fixes. In Clipso, it helped me build smart search. In QuickRoute, it helped me replace a route search that froze the app at nine or more stops. In Yard Picker Pro, it is also part of the app: it suggests which parts to pull and reads the VIN from a photo.',
+      'Velvet 21 has more than 90 automated tests, and QuickRoute has more than 120. They check things like the card rules and the order of the stops. On Clipso, Claude also reviews code changes on GitHub.',
+      'This site was built the same way. One Claude agent built each part, a second one reviewed it, and I looked over the site before it went live.',
+    ],
+    links: [['See the Apps', '/#apps']],
+  },
+  {
+    path: '/about',
+    title: 'About David Crivac | Crivac Creations',
+    description:
+      "I'm David Crivac, a developer in San Diego. Crivac Creations is my one-person studio for apps and games.",
+    heading: 'About',
+    sections: [],
+    paragraphs: [
+      "I'm David Crivac, a developer in San Diego. Crivac Creations is my one-person studio for apps and games.",
+      'Most of my projects start with a real problem from my own work, like pulling tables out of scanned PDFs or planning a delivery route.',
+      'I work mainly in Swift and SwiftUI on Mac and iPhone apps, and use Flutter, TypeScript and JavaScript when a project needs them. Claude helps me build all of them.',
+    ],
+    links: [
+      ['How I Build', '/how-i-build'],
+      ['Contact', '/contact'],
+    ],
+  },
+]
+
+for (const story of stories) {
+  test.describe(story.path, () => {
+    test('has its title, description and words', async ({ page }) => {
+      const response = await page.goto(story.path)
+      expect(response?.status()).toBe(200)
+      await expect(page).toHaveTitle(story.title)
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+        'content',
+        story.description
+      )
+      const main = page.getByRole('main')
+      await expect(main.getByRole('heading', { level: 1 })).toHaveText(story.heading)
+      await expect(main.getByRole('heading', { level: 2 })).toHaveText(story.sections)
+      await expect(main.locator('p')).toHaveText(story.paragraphs)
+    })
+
+    test('links where the copy says, with no more than one gradient button', async ({ page }) => {
+      await page.goto(story.path)
+      const links = page.getByRole('main').getByRole('link')
+      await expect(links).toHaveText(story.links.map(([label]) => label))
+      for (const [index, [, href]] of story.links.entries()) {
+        await expect(links.nth(index)).toHaveAttribute('href', href)
+      }
+      expect(await gradient(page).count()).toBeLessThanOrEqual(1)
+    })
+
+    test('has no link that leads nowhere', async ({ page, request }) => {
+      await page.goto(story.path)
+      const hrefs = await page
+        .locator('a[href]')
+        .evaluateAll((links) => links.map((link) => link.getAttribute('href')!))
+      // GitHub is left out so the tests do not depend on the network.
+      const own = new Set(hrefs.filter((href) => href.startsWith('/')))
+      expect(own.size).toBeGreaterThan(0)
+      for (const href of own) {
+        const [path, hash] = href.split('#')
+        const response = await request.get(path, { maxRedirects: 0 })
+        expect(response.status(), href).toBe(200)
+        if (hash) expect(await response.text(), href).toContain(`id="${hash}"`)
+      }
+      expect(hrefs.filter((href) => !href.startsWith('/')).sort()).toEqual([
+        'https://github.com/dcrivac',
+        'mailto:admin@crivac.com',
+      ])
+    })
+
+    test('is marked as the current page in the nav', async ({ page }) => {
+      await page.goto(story.path)
+      const current = page
+        .getByRole('navigation', { name: 'Main' })
+        .locator('[aria-current="page"]')
+      await expect(current.first()).toHaveAttribute('href', story.path)
+    })
+
+    test('has the headings on alternating grounds', async ({ page }) => {
+      await page.goto(story.path)
+      const grounds = await page
+        .getByRole('main')
+        .locator('section')
+        .evaluateAll((sections) =>
+          sections.map((section) => section.classList.contains('bg-gray-900'))
+        )
+      expect(grounds).toEqual(grounds.map((_, index) => index % 2 === 1))
+      expect(grounds.length).toBe(story.sections.length + 1)
+    })
+
+    test.describe('with Reduce Motion on', () => {
+      test.use({ contextOptions: { reducedMotion: 'reduce' } })
+
+      test('is all there from the start and nothing moves', async ({ page }) => {
+        await page.goto(story.path)
+        const shown = await opacities(page)
+        expect(shown.length).toBeGreaterThan(0)
+        expect(new Set(shown)).toEqual(new Set(['1']))
+        expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
+      })
+    })
+  })
+}
+
+test('/about names San Diego and offers no hire', async ({ request }) => {
+  const response = await request.get('/about')
+  expect(response.status()).toBe(200)
+  const text = await response.text()
+  expect(text).toContain('San Diego')
+  expect(text).not.toMatch(/freelance|full-time|available for/i)
 })
