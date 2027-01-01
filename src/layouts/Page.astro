@@ -1,0 +1,46 @@
+---
+import '@/components/styles/globals.css'
+// Astro only validates env.schema once astro:env is loaded, so this makes a bad key stop the build.
+import 'astro:env/client'
+
+interface Props {
+  title: string
+  description: string
+  path: string
+  shareImage?: string
+  noindex?: boolean
+}
+
+const { title, description, path, shareImage, noindex = false } = Astro.props
+
+const url = new URL(path, Astro.site).href
+const image = shareImage && new URL(shareImage, Astro.site).href
+---
+
+<!doctype html>
+<html lang="en" class="dark scheme-dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={url} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Crivac Creations" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    {image && <meta property="og:image" content={image} />}
+
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {image && <meta name="twitter:image" content={image} />}
+  </head>
+  <body class="bg-black text-white">
+    <slot />
+  </body>
+</html>
