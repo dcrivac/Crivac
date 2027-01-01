@@ -102,8 +102,6 @@ Pull requests build and run the tests, so a broken build shows up before merge.
 - `src/pages/404.astro` is the not-found page (`not_found_handling: "404-page"` in `wrangler.jsonc`).
 - `public/_redirects` sends the old `/yp2.html` to Yard Picker Pro's own domain, and `/apps` to the app list
   on the home page.
-- `public/_headers` lets browsers keep `/_astro/` files for a year. Their names change with their content;
-  nothing else gets that.
 - `public/robots.txt` and the sitemap are for Google. `src/pages/sitemap.xml.ts` builds the sitemap:
   app pages come from `apps` by themselves. Add any other new page to `paths` there, only if it
   returns 200.
