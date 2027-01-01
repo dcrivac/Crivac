@@ -505,6 +505,7 @@ test('the privacy page says what Cloudflare adds to the pages', async ({ page })
     'Web Analytics counts page views and measures how fast pages load.',
     'the address of the page, the page you came from, load times and some details about your browser and device',
     'Cloudflare says this uses no cookies and does not store your IP address.',
+    'A bot check looks for automated programs. It runs in your browser and sends data to Cloudflare.',
     'It can set a cookie called cf_clearance, which holds the result.',
     "If an agent uses one, the script can tell Cloudflare the tool's name and whether it worked.",
     'Read the Cloudflare privacy policy.',
