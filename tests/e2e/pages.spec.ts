@@ -89,6 +89,7 @@ test.describe('the home page', () => {
           return label.getBoundingClientRect().top - frame.getBoundingClientRect().bottom
         })
         expect(gap, app.name).toBeGreaterThan(-0.5)
+        expect(gap, app.name).toBeLessThan(1)
       }
     })
   }
@@ -275,11 +276,15 @@ test.describe('app pictures that share a row', () => {
     test(`use the full width at ${width}px unless they are tall`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/apps/yard-picker-pro')
-      for (const picture of await sizes(page)) {
+      const yardPictures = await sizes(page)
+      expect(yardPictures).toHaveLength(2)
+      for (const picture of yardPictures) {
         expect(picture.width).toBeCloseTo(picture.full, 0)
       }
       await page.goto('/apps/clipso')
-      for (const picture of await sizes(page)) {
+      const clipsoPictures = await sizes(page)
+      expect(clipsoPictures).toHaveLength(3)
+      for (const picture of clipsoPictures) {
         // 24rem at the 14px root size.
         expect(picture.width).toBeCloseTo(336, 0)
       }
@@ -290,7 +295,9 @@ test.describe('app pictures that share a row', () => {
     test(`are the same height side by side at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/apps/yard-picker-pro')
-      const [first, second] = await sizes(page)
+      const pictures = await sizes(page)
+      expect(pictures).toHaveLength(2)
+      const [first, second] = pictures
       expect(first.height).toBeCloseTo(second.height, 0)
     })
   }
@@ -584,10 +591,11 @@ for (const story of stories) {
 
     test('is marked as the current page in the nav', async ({ page }) => {
       await page.goto(story.path)
-      const current = page
-        .getByRole('navigation', { name: 'Main' })
-        .locator('[aria-current="page"]')
-      await expect(current.first()).toHaveAttribute('href', story.path)
+      const marked = await page
+        .locator('a[aria-current]')
+        .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+      expect(marked.length).toBeGreaterThan(0)
+      expect(new Set(marked)).toEqual(new Set([story.path]))
     })
 
     test('has the headings on alternating grounds', async ({ page }) => {
@@ -613,6 +621,25 @@ for (const story of stories) {
         expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
       })
     })
+  })
+}
+
+for (const width of [320, 768, 1280]) {
+  test(`the text pages share one column at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    const column = async (path: string, paragraph: string) => {
+      await page.goto(path)
+      return page
+        .locator(paragraph)
+        .first()
+        .evaluate((element) => {
+          const { x, width } = element.getBoundingClientRect()
+          return { x, width }
+        })
+    }
+    const privacy = await column('/privacy', 'main > p')
+    expect(await column('/about', 'main .space-y-5 > p')).toEqual(privacy)
+    expect(await column('/how-i-build', 'main .space-y-5 > p')).toEqual(privacy)
   })
 }
 
