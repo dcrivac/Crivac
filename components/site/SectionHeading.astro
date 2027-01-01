@@ -3,15 +3,16 @@ interface Props {
   title: string
   lead?: string
   id?: string
+  as?: 'h1' | 'h2'
 }
 
-const { title, lead, id } = Astro.props
+const { title, lead, id, as: Heading = 'h2' } = Astro.props
 ---
 
 <div class="mb-16 text-center">
-  <h2 id={id} class="mb-6 text-4xl font-normal text-white md:text-5xl">
+  <Heading id={id} class="mb-6 text-4xl font-normal text-white md:text-5xl">
     {title}
-  </h2>
+  </Heading>
   <div class="mx-auto h-1 w-24 bg-gradient-to-r from-emerald-400 to-blue-400"></div>
-  {lead && <p class="mx-auto mt-6 max-w-2xl text-gray-400">{lead}</p>}
+  {lead && <p class="mx-auto mt-6 max-w-2xl text-balance text-gray-400">{lead}</p>}
 </div>

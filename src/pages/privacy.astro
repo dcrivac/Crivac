@@ -1,0 +1,67 @@
+---
+import SectionHeading from '@/components/site/SectionHeading.astro'
+import Page from '@/src/layouts/Page.astro'
+
+const heading = 'mt-10 mb-3 text-2xl font-normal text-white'
+const link = 'text-emerald-400 underline underline-offset-4'
+---
+
+<Page
+  title="Privacy | Crivac Creations"
+  description="What crivac.com collects through its forms, and what I do with it."
+  path="/privacy"
+>
+  <main class="mx-auto max-w-2xl px-6 pt-32 pb-20 text-gray-300">
+    <SectionHeading
+      as="h1"
+      title="Privacy"
+      lead="What this site collects, and what I do with it."
+    />
+
+    <h2 class="mb-3 text-2xl font-normal text-white">What the Forms Send</h2>
+    <p>
+      The contact form sends your first name, last name, email address, subject and message. The
+      form that asks me to email you when an app is ready sends your email address and the name of
+      the app.
+    </p>
+
+    <h2 class={heading}>What I Do With It</h2>
+    <p>I use it only to reply to you, or to tell you that an app is ready.</p>
+
+    <h2 class={heading}>Who Delivers It</h2>
+    <p>
+      Both forms are delivered by{' '}
+      <a href="https://web3forms.com/" class={link}>
+        Web3Forms
+      </a>
+      , which emails what you send to my inbox. Your browser sends it to Web3Forms directly.
+    </p>
+
+    <h2 class={heading}>Cookies and Analytics</h2>
+    <p>I have not added any analytics, advertising scripts or cookies to this site.</p>
+
+    <h2 class={heading}>Server Logs</h2>
+    <p>
+      The site runs on Cloudflare, which handles every request for a page. I have request logging
+      turned on there, so details of a request, such as the address you asked for, are logged.
+    </p>
+
+    <h2 class={heading}>Deleting Your Information</h2>
+    <p>
+      Email{' '}
+      <a href="mailto:admin@crivac.com" class={link}>
+        admin@crivac.com
+      </a>{' '}
+      and ask me to delete what you sent.
+    </p>
+
+    <h2 class={heading}>My Apps</h2>
+    <p>
+      This page is about crivac.com. Apps have their own policies, such as the{' '}
+      <a href="/quickroute/privacy" class={link}>
+        QuickRoute privacy policy
+      </a>
+      .
+    </p>
+  </main>
+</Page>
