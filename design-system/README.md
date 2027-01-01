@@ -41,15 +41,34 @@ npm run render   # a picture of every preview in shots/, and updates the preview
 npm run check    # builds both, then compares the design system with the site
 ```
 
-`check` compares most parts the site uses with the built site, at 1280px and where it matters with
-hover and focus. It does not compare `FormStatus`, the base primitives or the parts the site does not
-use now, so look at those in `shots/`. It also tests the nav menu, the notify form, Reduce Motion, that
-components follow their tokens, and that form fields work with a form library. It reads styles, not
-pictures, and no phone widths. A line that starts with `FAIL` names what differs. `wait` marks a known
-difference that David has not decided on yet.
+`check` draws each part the site uses with the site's own words, in a box of the same width, and compares
+it with the built site, at 1280px, 768px and 390px where its layout changes. It reads the styles, tag, text,
+role and `aria-*` of everything inside, and hover and focus at 1280px. The forms are tried with answers
+made up on your computer, so nothing is sent. It also tests the nav menu, the notify form, Reduce Motion,
+that components follow their tokens, and that form fields work with a form library.
+
+It reads the page, not pictures, so look at `shots/` too. It leaves out the base primitives on their own,
+the parts and variants the site does not use now, the previews' own layout, the pressed state, the
+hero's particles, and the total height of cards and app page headers, whose contents it compares one by one. A line that starts with `FAIL` names what differs. To check one part, name it:
+`node scripts/check.mjs ProjectCard`.
 
 On your own computer, run `npx playwright install chromium` once. Claude Code on the web already has
 the browser, for the exact Playwright version pinned here.
+
+### Waiting for a decision
+
+The site and the design system still differ in eight places that David has not decided on. They are not
+rules, so do not copy either side as one. `check` shows each as `wait`, with the values it expects, and
+fails when one changes or goes away.
+
+- Card pictures: their sizes and crops, mostly on phones and tablets
+- Headings on small cards: the site uses `h3`, `ProjectCard` uses `h4`
+- Section titles: the site breaks them into even lines
+- `IconLink`: the site uses only `glass`
+- App pictures: the site puts a "View Full Size" link under each
+- App pages: the site has a link back to "Apps" above the name
+- App pages: the site aligns most headings left, `SectionHeading` is centred
+- Lead and featured cards: on the site they stay up when the cursor is at their bottom edge
 
 ## Update the artifact
 

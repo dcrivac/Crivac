@@ -1,42 +1,85 @@
 // Fails when a component no longer looks like the site, or stops following its tokens or Reduce Motion.
 // Reads the site from dist/, so build it first: `npm run check` does.
+// To check one part, name it: node scripts/check.mjs ProjectCard
+import fs from 'node:fs'
+import path from 'node:path'
+import { transformSync } from 'esbuild'
 import { open, previewUrl, siteUrl } from './browser.mjs'
+import { project, site as siteFolder } from './paths.mjs'
 
 let failed = 0
-let waiting = 0
-// A known difference that David has not decided on yet is shown as `wait`, not as a failure
-const report = (name, problems, undecided) => {
-  if (problems.length) undecided ? waiting++ : failed++
+const report = (name, problems) => {
+  if (problems.length) failed++
   console.log(
-    `${problems.length ? (undecided ? 'wait' : 'FAIL') : 'ok  '} ${name}${problems.map((p) => `\n       ${p}`).join('')}`
+    `${problems.length ? 'FAIL' : 'ok  '} ${name}${problems.map((p) => `\n       ${p}`).join('')}`
   )
 }
+// Differences that David has not decided on yet, by subject. Each is stored with both values, and anything
+// else fails: a new difference, a changed one, and one that is gone and should no longer be listed.
+const undecided = new Map()
 
 const props = [
   'color',
   'backgroundColor',
   'backgroundImage',
+  'backdropFilter',
   'borderTopColor',
+  'borderTopWidth',
+  'borderBottomWidth',
+  'borderBottomColor',
   'borderTopLeftRadius',
   'boxShadow',
+  'filter',
+  'opacity',
+  'visibility',
+  'marginTop',
+  'marginBottom',
+  'marginLeft',
+  'marginRight',
   'paddingLeft',
+  'paddingRight',
   'paddingTop',
-  'fontSize',
+  'paddingBottom',
+  'rowGap',
+  'columnGap',
+  'width',
   'height',
+  'display',
+  'position',
+  'top',
+  'bottom',
+  'left',
+  'zIndex',
+  'flexDirection',
+  'alignSelf',
+  'textAlign',
+  'maxWidth',
+  'aspectRatio',
+  'objectFit',
+  'objectPosition',
+  'fontSize',
+  'fontWeight',
+  'lineHeight',
+  'letterSpacing',
+  'textWrap',
+  'textDecorationLine',
   'outlineColor',
   'outlineStyle',
   'outlineWidth',
-  'fontWeight',
-  'lineHeight',
-  'maxWidth',
   'scale',
   'rotate',
   'translate',
+  'transitionDuration',
+  'animationName',
+  'textUnderlineOffset',
+  'whiteSpace',
 ]
-// Computed styles, with colors as painted pixels so that two spellings of one color compare equal
-const styles = (locator, names, pseudo) =>
+
+// What a part looks like and what it tells a screen reader, and with `deep` the same for everything inside it.
+// Colors are read as painted pixels, so that two spellings of one color compare equal.
+const look = (locator, { names = props, deep = false, drop } = {}) =>
   locator.evaluate(
-    (element, [names, pseudo]) => {
+    (root, { names, deep, drop }) => {
       const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true })
       const over = (ground, color) => {
         for (const fill of [ground, color]) {
@@ -47,349 +90,449 @@ const styles = (locator, names, pseudo) =>
       }
       // On black and on white, or every see-through black would look the same
       const pixel = (color) => `rgb(${over('#000', color)} | ${over('#fff', color)})`
-      const computed = getComputedStyle(element, pseudo)
-      return Object.fromEntries(
-        names.map((name) => [
-          name,
-          computed[name]
-            .replace(/(oklch|oklab|lab|rgba?|color)\([^()]*\)/g, pixel)
-            .replace(/rgb\([^)]*\) 0px 0px 0px 0px,? ?/g, '')
-            .replace(/^(9999px|3\.35544e\+07px)$/, 'full'),
-        ])
-      )
+      const styles = (element, pseudo) => {
+        const computed = getComputedStyle(element, pseudo)
+        // The hero's light is placed by the cursor
+        const placed = element.style.left ? ['top', 'bottom', 'left'] : []
+        const wanted = names.filter((name) => !placed.includes(name))
+        return Object.fromEntries(
+          wanted.map((name) => [
+            name + (pseudo ?? ''),
+            computed[name]
+              .replace(/(oklch|oklab|lab|rgba?|color)\([^()]*\)/g, pixel)
+              .replace(/rgb\([^)]*\) 0px 0px 0px 0px,? ?/g, '')
+              .replace(/^(9999px|3\.35544e\+07px)$/, 'full')
+              .replace(/^auto \d+ \/ \d+$/, 'auto') // the picture's own size, from its attributes
+              .replace(/\d+\.\d+(?=px)/g, (n) => String(Math.round(n * 10) / 10)),
+          ])
+        )
+      }
+      // Ids are generated, so a link between two elements is read as the text it leads to
+      const aria = (element) =>
+        Object.fromEntries(
+          [...element.attributes]
+            .filter(({ name }) => name === 'role' || name === 'alt' || name.startsWith('aria-'))
+            .map(({ name, value }) => {
+              if (!/^aria-(describedby|labelledby|controls)$/.test(name)) return [name, value]
+              const target = document.getElementById(value)
+              if (name === 'aria-controls') return [name, target ? 'found' : 'missing']
+              return [name, target?.textContent ?? 'missing']
+            })
+        )
+      // Astro wraps what it passes to a React part in elements that draw nothing
+      const childrenOf = (element) =>
+        [...element.children]
+          .flatMap((child) => (child.localName.startsWith('astro-') ? childrenOf(child) : [child]))
+          .filter((child) => !drop || !child.matches(drop))
+      const textOf = (element) =>
+        [...element.childNodes]
+          .filter((node) => node.nodeType === Node.TEXT_NODE)
+          .map((node) => node.data)
+          .join('')
+          .replace(/\s+/g, ' ')
+          .trim()
+      for (const animation of document.getAnimations())
+        if (animation instanceof CSSAnimation) {
+          animation.pause()
+          animation.currentTime = 0
+        }
+      const nodes = []
+      const visit = (element, label) => {
+        const inside = childrenOf(element)
+        const svg = element instanceof SVGElement
+        const after = getComputedStyle(element, '::after').content
+        nodes.push({
+          label,
+          facts: {
+            tag: element.localName,
+            ...aria(element),
+            ...(element.labels?.length ? { label: element.labels[0].textContent } : {}),
+            ...(svg ? { drawing: element.innerHTML } : {}),
+            ...(deep && !svg ? { children: inside.length, text: textOf(element) } : {}),
+            ...styles(element),
+            ...(after === 'none' ? {} : styles(element, '::after')),
+            ...(element.placeholder ? styles(element, '::placeholder') : {}),
+          },
+        })
+        if (!deep || svg) return
+        for (const child of inside) {
+          const twins = inside.filter((other) => other.localName === child.localName)
+          const place = twins.length > 1 ? `:${twins.indexOf(child) + 1}` : ''
+          visit(child, `${label} > ${child.localName}${place}`)
+        }
+      }
+      visit(root, root.localName)
+      return nodes
     },
-    [names, pseudo]
+    { names, deep, drop }
   )
 
-// Where the site shows each part, and the same part in its preview. `path` is the site's page, home if left out.
-const link = (name) => (p) => p.locator('main').getByRole('link', { name, exact: true })
-const inMain = (selector) => (p) => p.locator(`main ${selector}`).first()
-const first = (selector) => (p) => p.locator(selector).first()
-const navBar = (p, n = 0) => p.locator('nav[aria-label=Main]').nth(n)
-const navLink = (bar, name) => bar.getByRole('link', { name, exact: true })
-const field = (label) => (p) => p.getByLabel(label, { exact: true })
-const card = (name, inside) => (p) => {
-  const found = p.locator('[data-slot=card]', { has: p.getByRole('link', { name, exact: true }) })
-  return inside ? found.locator(inside).first() : found
+// One line for each fact that differs: where it is, then both values
+function differences(theirs, ours) {
+  const found = []
+  for (let i = 0; i < Math.max(theirs.length, ours.length); i++) {
+    const [a, b] = [theirs[i], ours[i]]
+    if (!a || !b)
+      return [...found, { key: 'number of elements', site: theirs.length, ours: ours.length }]
+    for (const fact of new Set([...Object.keys(a.facts), ...Object.keys(b.facts)])) {
+      if (a.facts[fact] === b.facts[fact]) continue
+      const key = ours.length > 1 ? `${b.label} ${fact}` : fact
+      found.push({ key, site: a.facts[fact], ours: b.facts[fact] })
+      if (fact === 'children') return found // what follows would not line up
+    }
+  }
+  return found
 }
-const all = ['rest', 'hover', 'focus']
-const pointer = ['rest', 'hover']
-const pairs = [
+const inWords = ({ key, site, ours }) => `${key}: site ${site}, design system ${ours}`
+
+// Splits what was found from what is stored as undecided, which must be there exactly
+function settle(name, found, known = {}) {
+  const problems = found.filter(({ key }) => !(key in known)).map(inWords)
+  for (const [key, [subject, site, ours]] of Object.entries(known)) {
+    const now = found.find((f) => f.key === key)
+    if (now && String(now.site) === site && String(now.ours) === ours)
+      undecided.set(subject, [...(undecided.get(subject) ?? []), [name, inWords(now)]])
+    else
+      problems.push(
+        `${now ? inWords(now) : `${key}: no longer differs`}. Undecided was: site ${site}, design system ${ours}`
+      )
+  }
+  report(name, problems)
+}
+
+// The form service never gets a request: the site's form is answered here, and browser.mjs blocks other hosts
+const answer = (success) => (site) =>
+  site.route('https://api.web3forms.com/**', async (route) => {
+    if (success === undefined) return // left waiting, to see the form while it sends
+    await route.fulfill({
+      status: success ? 200 : 500,
+      headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' },
+      json: { success },
+    })
+  })
+const submit = (p) => p.locator('button[type=submit]').click()
+const fill = async (p, fields) => {
+  for (const [label, text] of Object.entries(fields))
+    await p.getByLabel(label, { exact: true }).fill(text)
+  await submit(p)
+}
+const sendNotify = (p) => fill(p, { Email: 'test@example.com' })
+const sendContact = (p) =>
+  fill(p, {
+    'First Name': 'Test',
+    'Last Name': 'Test',
+    Email: 'test@example.com',
+    Subject: 'Only a test',
+    Message: 'This is never sent',
+  })
+const scrollDown = (p) => p.evaluate(() => scrollTo({ top: 400, behavior: 'instant' }))
+
+const pictures = 'Card pictures on phones and tablets'
+const levels = 'Smaller headings on small cards'
+const titles = 'Section titles in even lines'
+const iconStyles = 'Icon links in glass only'
+const fullSize = 'View Full Size link'
+const backLink = 'Apps back link'
+const leftHeadings = 'Left-aligned headings on app pages'
+const steady = 'Steady card hover'
+
+// The facts the site shows, so cards are compared with the same words
+const data = fs.readFileSync(path.join(siteFolder, 'src/data/apps.ts'), 'utf8')
+const { apps } = await import(
+  `data:text/javascript,${encodeURIComponent(transformSync(data, { loader: 'ts' }).code)}`
+)
+const cardProps = (app) => {
+  const picture = app.card ?? app.images[0]
+  return {
+    variant: app.placement,
+    title: app.name,
+    href: `/apps/${app.slug}`,
+    description: app.tagline,
+    detail: app.points[0],
+    image: picture?.src,
+    imageAlt: picture?.alt,
+    caption: picture?.caption,
+    technologies: app.technologies,
+    status: app.status,
+  }
+}
+
+// How tall each picture is, where the two differ. The site keeps pictures 2:1, the design system sets a height.
+const pictureHeights = {
+  lead: { site: { 768: 362, 390: 173 }, ours: 224 },
+  featured: { site: { 768: 362, 390: 173 }, ours: 224 },
+  compact: { site: { 1280: 189.8, 768: 175.3, 390: 173 }, ours: 168 },
+}
+const captionHeight = 21
+const keeps = { top: '50% 0%', 'top-left': '0% 0%' }
+function cardUndecided({ placement, ...app }, width) {
+  const picture = app.card ?? app.images[0]
+  const strip = picture.caption ? captionHeight : 0
+  const { site, ours } = pictureHeights[placement]
+  const px = (n) => `${Math.round(n * 10) / 10}px`
+  const same = [pictures, px(site[width]), px(ours - strip)]
+  return {
+    ...(site[width] && {
+      'div > div:1 height': [pictures, px(site[width] + strip), px(ours)],
+      'div > div:1 > div height': same,
+      'div > div:1 > div aspectRatio': [pictures, '2 / 1', 'auto'],
+      'div > div:1 > div > img height': same,
+      'div > div:1 > div > div height': same,
+    }),
+    ...(picture.keep && {
+      'div > div:1 > div > img objectPosition': [pictures, keeps[picture.keep], '50% 50%'],
+    }),
+    ...(placement === 'compact' && { 'div > div:2 > div > h4 tag': [levels, 'h3', 'h4'] }),
+  }
+}
+
+const sizes = [1280, 768, 390]
+const hoverFocus = ['hover', 'focus']
+
+// Each block is a part of the site, by selector, and the same part of the design system drawn by `draw` in a box
+// of the same width, with the site's own `words`. Everything inside is compared, at each width of `at`.
+// `parts` are hovered and focused. `before` readies the site's page, and `act` is done to both. `ignore` is for the
+// height of a whole block that holds an undecided difference: what adds up to it is compared one by one.
+const blocks = [
   {
-    name: 'Hero name',
+    name: 'Hero',
     component: 'Hero',
-    site: first('h1 span'),
-    preview: first('h1 span'),
-  },
-  {
-    name: 'Hero tagline',
-    component: 'Hero',
-    site: first('h1 + p span'),
-    preview: first('h1 + p span'),
-  },
-  {
-    name: 'Hero lead',
-    also: ['textAlign'],
-    component: 'Hero',
-    site: first('h1 + p + p'),
-    preview: first('h1 + p + p'),
-  },
-  {
-    name: 'Hero arrow',
-    component: 'Hero',
-    site: first('a[href="#apps"]'),
-    preview: first('a[href="#apps"]'),
-  },
-  {
-    name: 'BrandButton gradient',
-    component: 'BrandButton',
-    site: link('Get Clipso'),
-    preview: first('a:has-text("Get Clipso")'),
-    states: all,
+    site: 'main section',
+    at: sizes,
+    drop: '[aria-hidden=true] > span', // particles land at random
+    words: { name: 'h1', tagline: 'h1 + p', lead: 'h1 + p + p', action: 'a[data-variant]' },
+    draw: ({ C, h, words }) =>
+      h(
+        C.Hero,
+        { ...words, more: { label: 'Scroll to the apps', href: '#apps' } },
+        h(C.BrandButton, { href: 'https://clipso.app/' }, words.action),
+        h(
+          'div',
+          { className: 'flex items-center gap-4' },
+          h(C.IconLink, {
+            icon: C.Icons.Github,
+            label: 'GitHub',
+            href: 'https://github.com/dcrivac',
+          }),
+          h(C.IconLink, { icon: C.Icons.Mail, label: 'Email', href: 'mailto:admin@crivac.com' })
+        )
+      ),
+    parts: {
+      'gradient button': ['a:has-text("Get Clipso")', hoverFocus],
+      'icon link': ['a[aria-label=GitHub]', hoverFocus],
+      arrow: ['a[href="#apps"]', hoverFocus],
+    },
   },
   {
     name: 'BrandButton outline',
     component: 'BrandButton',
-    site: link('See How I Build'),
-    preview: first('a:has-text("See How I Build")'),
-    states: all,
-  },
-  {
-    name: 'BrandButton solid',
-    component: 'BrandButton',
-    path: '/contact',
-    site: first('button[type=submit]'),
-    preview: first('button:has-text("Send Message")'),
-    states: all,
-    ignore: ['paddingLeft'], // full width on the site, padded in the preview
-  },
-  {
-    name: 'NotifyForm button',
-    component: 'NotifyForm',
-    path: '/apps/quickroute',
-    site: first('button[type=submit]'),
-    preview: first('button[type=submit]'),
-    states: all,
-  },
-  {
-    name: 'FormField',
-    component: 'FormField',
-    path: '/contact',
-    site: field('First Name'),
-    preview: field('First Name'),
-    states: ['rest', 'focus'],
-  },
-  {
-    name: 'FormField multiline',
-    component: 'FormField',
-    path: '/contact',
-    site: field('Message'),
-    preview: field('Message'),
-    states: ['rest', 'focus'],
-  },
-  {
-    name: 'FormField with an error',
-    component: 'FormField',
-    path: '/contact',
-    before: (p) => p.locator('button[type=submit]').click(), // an empty form is stopped before it sends
-    site: field('Email'),
-    preview: field('Email'),
-    states: ['rest', 'focus'],
-  },
-  {
-    name: 'FormField error text',
-    component: 'FormField',
-    path: '/contact',
-    before: (p) => p.locator('button[type=submit]').click(),
-    site: first('p[id$="-error"]'),
-    preview: first('p[id$="-error"]'),
-  },
-  {
-    name: 'IconLink glass',
-    component: 'IconLink',
-    site: link('GitHub'),
-    preview: first('a[aria-label=GitHub]'),
-    states: all,
-  },
-  {
-    name: 'NavBar at the top',
-    component: 'NavBar',
-    site: (p) => navBar(p),
-    preview: (p) => navBar(p),
-  },
-  {
-    name: 'NavBar scrolled',
-    component: 'NavBar',
-    before: (p) => p.evaluate(() => scrollTo({ top: 400, behavior: 'instant' })),
-    site: (p) => navBar(p),
-    preview: (p) => navBar(p, 1),
-  },
-  {
-    name: 'NavBar brand',
-    component: 'NavBar',
-    site: (p) => navLink(navBar(p), 'Crivac Creations'),
-    preview: (p) => navLink(navBar(p), 'Crivac Creations'),
-    states: ['rest', 'focus'],
-  },
-  {
-    name: 'NavBar link',
-    component: 'NavBar',
-    site: (p) => navLink(navBar(p), 'About'),
-    preview: (p) => navLink(navBar(p), 'About'),
-    states: all,
-  },
-  {
-    name: 'NavBar link to the current page',
-    component: 'NavBar',
-    path: '/about',
-    site: (p) => navLink(navBar(p), 'About'),
-    preview: (p) => navLink(navBar(p, 1), 'About'),
-  },
-  {
-    name: 'NavBar underline of the current page',
-    component: 'NavBar',
-    path: '/about',
-    site: (p) => navLink(navBar(p), 'About').locator('span'),
-    preview: (p) => navLink(navBar(p, 1), 'About').locator('span'),
-    also: ['width'],
-  },
-  {
-    name: 'AppPageHeader name',
-    also: ['textAlign'],
-    component: 'AppPageHeader',
-    path: '/apps/quickroute',
-    site: first('h1'),
-    preview: first('h1'),
-  },
-  {
-    name: 'AppPageHeader tagline',
-    component: 'AppPageHeader',
-    path: '/apps/quickroute',
-    site: first('div:has(> h1) + p'),
-    preview: first('div:has(> h1) + p'),
-  },
-  {
-    name: 'AppPageHeader platforms',
-    component: 'AppPageHeader',
-    path: '/apps/quickroute',
-    site: (p) => p.getByText('iPhone · Android', { exact: true }),
-    preview: (p) => p.getByText('iPhone · Android', { exact: true }),
-  },
-  ...['emerald', 'purple'].map((accent) => ({
-    name: `SectionHeading ${accent} rule`,
-    component: 'SectionHeading',
-    site: first(`[data-accent=${accent}]`),
-    preview: first(accent === 'purple' ? 'h1 + div' : 'h2 + div'),
-  })),
-  {
-    name: 'SectionHeading h2',
-    also: ['textAlign'],
-    component: 'SectionHeading',
-    site: inMain('h2:has(+ [data-accent])'),
-    preview: first('h2'),
-  },
-  {
-    name: 'SectionHeading line breaks',
-    component: 'SectionHeading',
-    site: inMain('h2:has(+ [data-accent])'),
-    preview: first('h2'),
-    only: ['textWrap'],
-    undecided: true,
-  },
-  {
-    name: 'SectionHeading h1',
-    also: ['textAlign'],
-    component: 'SectionHeading',
-    path: '/contact',
-    site: first('h1'),
-    preview: first('h1'),
-  },
-  {
-    name: 'SectionHeading lead',
-    also: ['textAlign'],
-    component: 'SectionHeading',
-    path: '/contact',
-    site: first('h1 ~ p'),
-    preview: first('h1 ~ p'),
+    site: 'a[data-variant=outline]',
+    draw: ({ C, h }) =>
+      h(C.BrandButton, { variant: 'outline', href: '/how-i-build' }, 'See How I Build'),
+    states: ['rest', ...hoverFocus],
   },
   ...[
-    ['lead', 'Clipso'],
-    ['featured', 'QuickRoute'],
-    ['compact', 'Yard Picker Pro'],
-  ].flatMap(([variant, app]) =>
+    ['at the top', '/'],
+    ['on the current page', '/about'],
+    ['scrolled', '/', scrollDown],
     [
-      ['card', undefined, ['height']], // as tall as its own words and picture
-      ['scrim', '[data-scrim]', ['height']],
-      ['title', ':is(h2, h3, h4)'],
-      ['description', 'div:has(> :is(h2, h3, h4)) + p', ['height']],
-    ].map(([part, inside, ignore]) => ({
-      name: `ProjectCard ${variant} ${part}`,
-      component: 'ProjectCard',
-      site: card(app, inside),
-      preview: card(app, inside),
-      states: pointer,
-      ignore,
-    }))
-  ),
-  {
-    name: 'ProjectCard focus',
-    component: 'ProjectCard',
-    site: card('QuickRoute', 'a'),
-    preview: card('QuickRoute', 'a'),
-    states: ['focus'],
-    pseudo: '::after',
-    ignore: ['height'],
-  },
-  {
-    name: 'ProjectCard picture shape',
-    component: 'ProjectCard',
-    site: (p) => card('Yard Picker Pro', '[data-scrim]')(p).locator('..'),
-    preview: (p) => card('Yard Picker Pro', '[data-scrim]')(p).locator('..'),
-    only: ['aspectRatio'],
-    undecided: true,
-  },
-  {
-    name: 'ProjectCard caption',
-    component: 'ProjectCard',
-    site: (p) => card('QuickRoute')(p).getByText('Sample data'),
-    preview: (p) => card('QuickRoute')(p).getByText('Sample data'),
-  },
-  ...[
-    ['Shipped', '/apps/clipso'],
-    ['Beta', '/apps/yard-picker-pro'],
-    ['In development', '/apps/quickroute'],
-  ].map(([status, path]) => ({
-    name: `StatusBadge ${status}`,
-    component: 'StatusBadge',
+      'on an app page with its menu open',
+      '/apps/clipso',
+      (p) => p.getByLabel('Open menu').click(),
+      [390],
+    ],
+  ].map(([when, path, act, at = sizes]) => ({
+    name: `NavBar ${when}`,
+    component: 'NavBar',
     path,
-    site: (p) => p.getByText(status, { exact: true }).first(),
-    preview: (p) => p.getByText(status, { exact: true }),
+    site: 'nav[aria-label=Main]',
+    at,
+    act,
+    props: { current: path },
+    draw: ({ C, h, props }) =>
+      h(C.NavBar, {
+        ...props,
+        brand: 'Crivac Creations',
+        items: [
+          { label: 'Apps', href: '/#apps' },
+          { label: 'How I Build', href: '/how-i-build' },
+          { label: 'About', href: '/about' },
+          { label: 'Contact', href: '/contact' },
+        ],
+      }),
+    parts:
+      when === 'at the top'
+        ? {
+            brand: ['a[href="/"]', ['focus']],
+            link: ['a[href="/about"]', hoverFocus],
+          }
+        : {},
   })),
-  {
-    name: 'TechChip pill',
-    component: 'TechChip',
-    site: (p) => p.getByText('SwiftUI', { exact: true }).first(),
-    preview: (p) => p.getByText('SwiftUI', { exact: true }),
-    states: pointer,
-    ignore: ['height'], // a list item on the site, a span in the preview
-  },
-  {
-    name: 'TechChip tag',
-    component: 'TechChip',
-    site: (p) => p.getByText('TypeScript', { exact: true }),
-    preview: (p) => p.getByText('TypeScript', { exact: true }),
-    ignore: ['height'],
-  },
+  ...['quickroute', 'clipso'].map((slug) => {
+    const app = apps.find((a) => a.slug === slug)
+    return {
+      name: `AppPageHeader ${app.name}`,
+      component: 'AppPageHeader',
+      path: `/apps/${slug}`,
+      site: 'main > div:has(h1)',
+      at: sizes,
+      drop: 'a[href="/#apps"]', // the back link, which partsNotInBoth looks for
+      words: { action: 'a[data-variant]' },
+      props: {
+        name: app.name,
+        status: app.status,
+        tagline: app.tagline,
+        platforms: app.platforms,
+        href: app.action.href ?? '#notify',
+      },
+      draw: ({ C, h, props: { href, ...props }, words }) =>
+        h(C.AppPageHeader, props, h(C.BrandButton, { href }, words.action)),
+      ignore: ['div height'],
+      known: () => ({ 'div > div:1 marginTop': [backLink, '21px', '0px'] }),
+    }
+  }),
+  ...[
+    ['emerald', '/', 'emerald', 'h2'],
+    ['purple', '/', 'purple', 'h2'],
+    ['h1 with a lead', '/contact', 'purple', 'h1'],
+  ].map(([name, path, accent, as]) => ({
+    name: `SectionHeading ${name}`,
+    component: 'SectionHeading',
+    path,
+    site: `main div:has(> ${as} + [data-accent=${accent}])`,
+    at: sizes,
+    words: { title: as, lead: `${as} ~ p` },
+    props: { accent, as },
+    draw: ({ C, h, props, words }) => h(C.SectionHeading, { ...props, ...words }),
+    known: () => ({ [`div > ${as} textWrap`]: [titles, 'balance', 'wrap'] }),
+  })),
+  ...apps.map((app) => ({
+    name: `ProjectCard ${app.placement}, ${app.name}`,
+    component: 'ProjectCard',
+    site: `[data-slot=card]:has(a[href="/apps/${app.slug}"])`,
+    at: sizes,
+    fill: true,
+    states: ['rest', 'hover'],
+    props: cardProps(app),
+    draw: ({ C, h, props }) => h(C.ProjectCard, props),
+    parts: {
+      link: ['a', ['focus']],
+      chip: ['ul li', ['hover']],
+    },
+    ignore: [
+      'div height',
+      `div > div:2 > div > ${{ lead: 'h2', featured: 'h3', compact: 'h4' }[app.placement]} > a height::after`,
+    ],
+    known: (width) => cardUndecided(app, width),
+  })),
   {
     name: 'DetailsList',
     component: 'DetailsList',
     path: '/apps/clipso',
-    site: first('dl'),
-    preview: first('dl'),
-    ignore: ['maxWidth'],
-  },
-  {
-    name: 'DetailsList label',
-    component: 'DetailsList',
-    path: '/apps/clipso',
-    site: first('dt'),
-    preview: first('dt'),
-  },
-  {
-    name: 'DetailsList link',
-    component: 'DetailsList',
-    path: '/apps/clipso',
-    site: first('dd a'),
-    preview: first('dd a'),
-    states: all,
+    site: 'dl',
+    at: sizes,
+    props: {
+      items: [
+        { label: 'Price', value: apps[0].price },
+        { label: 'Privacy', value: 'Privacy policy', href: apps[0].privacyUrl },
+        { label: 'Support', value: 'Send me a message', href: '/contact?subject=Clipso' },
+        { label: 'Source', value: 'Source on GitHub', href: apps[0].sourceUrl },
+      ],
+    },
+    draw: ({ C, h, props }) => h(C.DetailsList, props),
+    parts: { link: ['a', hoverFocus] },
   },
   {
     name: 'Footer',
     component: 'Footer',
-    site: first('footer'),
-    preview: first('footer'),
+    site: 'footer',
+    at: sizes,
+    words: { note: 'p' },
+    draw: ({ C, h, words }) =>
+      h(
+        C.Footer,
+        {
+          items: [
+            { label: 'Apps', href: '/#apps' },
+            { label: 'How I Build', href: '/how-i-build' },
+            { label: 'About', href: '/about' },
+            { label: 'Contact', href: '/contact' },
+          ],
+          links: [
+            { label: 'admin@crivac.com', href: 'mailto:admin@crivac.com' },
+            { label: 'GitHub', href: 'https://github.com/dcrivac' },
+            { label: 'Privacy', href: '/privacy' },
+          ],
+        },
+        words.note
+      ),
+    parts: {
+      'page link': ['nav a', hoverFocus],
+      'second link': ['nav + ul a', hoverFocus],
+    },
   },
-  {
-    name: 'Footer page link',
-    component: 'Footer',
-    site: first('footer nav a'),
-    preview: first('footer nav a'),
-    states: all,
-  },
-  {
-    name: 'Footer second link',
-    component: 'Footer',
-    site: first('footer nav + ul a'),
-    preview: first('footer nav + ul a'),
-    states: all,
-  },
-  {
-    name: 'Footer note',
-    also: ['textAlign'],
-    component: 'Footer',
-    site: first('footer p'),
-    preview: first('footer p'),
-  },
+  ...[
+    ['', 'Subject', { placeholder: 'Question about Clipso' }],
+    [
+      'multiline',
+      'Message',
+      { multiline: true, placeholder: 'What would you like to ask or tell me?' },
+    ],
+    [
+      'with an error',
+      'Email',
+      { placeholder: 'your.email@example.com', error: 'Please enter a valid email address' },
+      submit, // an empty form is stopped before it sends
+    ],
+  ].map(([kind, label, props, before]) => ({
+    name: `FormField ${kind}`.trim(),
+    component: 'FormField',
+    path: '/contact',
+    before,
+    site: `form div:has(> label:text-is("${label}"))`,
+    props: { label, ...props },
+    draw: ({ C, h, props }) => h(C.FormField, props),
+    within: 'space-y-6',
+    parts: { field: ['input, textarea', ['focus']] },
+  })),
+  ...[
+    ['at the start', undefined, undefined],
+    ['with an error', undefined, submit],
+    ['while it sends', undefined, sendNotify],
+    ['sent', true, sendNotify],
+    ['failed', false, sendNotify],
+  ].map(([when, success, act]) => ({
+    name: `NotifyForm ${when}`,
+    component: 'NotifyForm',
+    path: '/apps/quickroute',
+    before: answer(success),
+    site: 'form',
+    drop: '[type=hidden], [name=botcheck]',
+    act,
+    props: { success },
+    draw: ({ C, h, props }) =>
+      h(C.NotifyForm, {
+        appName: 'QuickRoute',
+        onSend: () => new Promise((done) => props.success !== undefined && done(props.success)),
+      }),
+    parts: when === 'at the start' ? { button: ['button', hoverFocus] } : {},
+  })),
+  ...[
+    ['sent', true],
+    ['failed', false],
+  ].map(([state, success]) => ({
+    name: `FormStatus ${state}`,
+    component: 'FormStatus',
+    path: '/contact',
+    before: async (site) => {
+      await answer(success)(site)
+      await sendContact(site)
+    },
+    site: 'form [aria-live]',
+    words: { title: 'p', text: 'p + p' },
+    props: { state },
+    draw: ({ C, h, props: { state }, words }) => h(C.FormStatus, { state, [state]: words }),
+  })),
 ]
 
 async function put(page, locator, state) {
@@ -401,50 +544,188 @@ async function put(page, locator, state) {
     await page.keyboard.press('Tab') // so the browser treats the focus as from the keyboard
     await locator.focus()
   }
-  await page.waitForTimeout(550) // transitions
+  await page.waitForTimeout(100)
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map((transition) => transition.finished)
+    )
+  )
 }
 
-// One browser per component: hover and focus need the front window
-async function matchesSite(pairs) {
-  const { browser, context, errors } = await open({ viewport: { width: 1280, height: 900 } })
-  for (const pair of pairs) {
-    const { name, component, path = '/', before, states = ['rest'] } = pair
-    const names = (pair.only ?? [...props, ...(pair.also ?? [])]).filter(
-      (p) => !pair.ignore?.includes(p)
-    )
+// Draws the part below an empty preview page, in a box as wide as the one it has on the site
+async function drawPart(page, { draw, props = {}, fill, within = '' }, box, words) {
+  await page.evaluate(
+    ({ source, props, words, box, fill, within }) => {
+      const { Crivac: C, React, ReactDOM } = window
+      document.getElementById('root').remove()
+      const place = document.body.appendChild(document.createElement('main'))
+      place.className = 'dark text-white'
+      place.style.cssText = `width:${box.width}px;padding:40px 0 2000px`
+      const part = place.appendChild(document.createElement('div'))
+      part.style.textAlign = box.textAlign
+      if (fill)
+        part.style.cssText += `;display:grid;grid-template-columns:minmax(0,1fr);min-height:${box.height}px`
+      const h = React.createElement
+      const drawn = new Function(`return ${source}`)()({ C, h, props, words })
+      part.className = within
+      // Something after it, as on the site, for a parent that spaces its children
+      ReactDOM.createRoot(part).render(within ? [drawn, h('div', { key: 'next' })] : drawn)
+    },
+    { source: draw.toString(), props, words, box, fill, within }
+  )
+  return page.locator('main > div > *').first()
+}
+
+// Hover and focus need the front window, so each block has a browser for each width
+async function matchesSite(block, width) {
+  const { name, component, path = '/', at = [1280], states = ['rest'], parts = {}, drop } = block
+  const { browser, context, errors } = await open({ viewport: { width, height: 900 } })
+  try {
+    const where = at.length > 1 ? `${name}, ${width}px` : name
     const site = await context.newPage()
-    const page = await context.newPage()
-    try {
-      await site.goto(siteUrl + path)
-      await site.waitForTimeout(700)
-      await before?.(site)
-      await page.goto(previewUrl(component))
-      const theirs = pair.site(site)
-      const ours = pair.preview(page)
-      await Promise.all([theirs, ours].map((part) => part.waitFor({ timeout: 5000 })))
-      for (const part of [theirs, ours])
-        await part.evaluate((e) => e.scrollIntoView({ block: 'nearest', behavior: 'instant' }))
-      await site.waitForTimeout(900) // entrance animations
-      for (const state of states) {
-        await put(site, theirs, state)
-        const expected = await styles(theirs, names, pair.pseudo)
-        await put(page, ours, state)
-        const actual = await styles(ours, names, pair.pseudo)
-        report(
-          `${name}, ${state}`,
-          names
-            .filter((p) => expected[p] !== actual[p])
-            .map((p) => `${p}: site ${expected[p]}, design system ${actual[p]}`),
-          pair.undecided
-        )
+    await site.goto(siteUrl + path)
+    await site.waitForTimeout(700)
+    await block.before?.(site)
+    const theirs = site.locator(block.site).first()
+    await theirs.waitFor({ state: 'attached', timeout: 5000 })
+    await theirs.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await site.waitForTimeout(1000) // entrance animations
+    const { box, words } = await theirs.evaluate((element, selectors) => {
+      let parent = element.parentElement
+      while (getComputedStyle(parent).display === 'contents') parent = parent.parentElement
+      const { width, height, paddingLeft, paddingRight, textAlign } = getComputedStyle(parent)
+      const px = parseFloat
+      const border = getComputedStyle(parent).boxSizing === 'border-box'
+      return {
+        box: {
+          width: px(width) - (border ? px(paddingLeft) + px(paddingRight) : 0),
+          height: px(height),
+          textAlign,
+        },
+        words: Object.fromEntries(
+          Object.entries(selectors).map(([key, selector]) => [
+            key,
+            element.querySelector(selector)?.textContent.replace(/\s+/g, ' ').trim(),
+          ])
+        ),
       }
-    } catch (error) {
-      report(name, [error.message.split('\n').slice(0, 4).join(' ')])
+    }, block.words ?? {})
+    const page = await context.newPage()
+    await page.goto(previewUrl(component))
+    const ours = await drawPart(page, block, box, words)
+    await ours.waitFor({ state: 'attached', timeout: 5000 })
+    await page.waitForTimeout(300)
+    for (const p of [site, page]) await block.act?.(p)
+    const compare = async (state, find) => {
+      const options = { deep: true, drop }
+      await put(site, find(theirs), state)
+      const expected = await look(find(theirs), options)
+      await put(page, find(ours), state)
+      const actual = await look(find(ours), options)
+      return differences(expected, actual).filter(({ key }) => !block.ignore?.includes(key))
     }
-    await site.close()
-    await page.close()
+    for (const state of states)
+      settle(
+        `${where}, ${state}`,
+        await compare(state, (part) => part),
+        block.known?.(width, state)
+      )
+    for (const [part, [selector, partStates]] of Object.entries(width === 1280 ? parts : {}))
+      for (const state of partStates)
+        settle(
+          `${name} ${part}, ${state}`,
+          await compare(state, (block) => block.locator(selector).first())
+        )
+    report(`${where}, no page errors`, errors)
+  } finally {
+    await browser.close()
   }
-  report(`${pairs[0].component}, no page errors`, errors)
+}
+
+// What the site has and the design system does not, or the other way round, which no block can line up
+async function partsNotInBoth() {
+  const { browser, context } = await open({ viewport: { width: 1280, height: 900 } })
+  const [home, app, page] = await Promise.all([0, 0, 0].map(() => context.newPage()))
+  await Promise.all([
+    home.goto(siteUrl),
+    app.goto(`${siteUrl}/apps/clipso`),
+    page.goto(previewUrl('AppPageHeader')),
+  ])
+  const ours = fs.readFileSync(path.join(project, 'components/bundle.js'), 'utf8')
+  const align = (p, selector) =>
+    p
+      .locator(selector)
+      .first()
+      .evaluate((e) => getComputedStyle(e).textAlign)
+  const looks = (p) =>
+    p
+      .locator('a[aria-label]:has(> svg):not([href="#apps"])')
+      .evaluateAll((links) => new Set(links.map((a) => a.className)).size)
+  const icons = await context.newPage()
+  const heading = await context.newPage()
+  await icons.goto(previewUrl('IconLink'))
+  await heading.goto(previewUrl('SectionHeading'))
+  await heading.locator('h2').waitFor()
+  const facts = [
+    {
+      key: 'icon link styles',
+      site: await looks(home),
+      ours: await looks(icons),
+    },
+    {
+      key: 'back links above the app name',
+      site: await app.locator('main > div:has(h1) > a[href="/#apps"]').count(),
+      ours: await page.locator('a[href="/#apps"]').count(),
+    },
+    {
+      key: '"View Full Size" under an app picture',
+      site: (await app.getByText('View Full Size').count()) ? 'yes' : 'no',
+      ours: ours.includes('View Full Size') ? 'yes' : 'no',
+    },
+    {
+      key: 'heading of a block on an app page',
+      site: await align(app, 'h2:text-is("What It Does")'),
+      ours: await align(heading, 'h2'),
+    },
+  ].filter((fact) => fact.site !== fact.ours)
+  settle('Parts that only one side has', facts, {
+    'icon link styles': [iconStyles, '1', '4'],
+    'back links above the app name': [backLink, '1', '0'],
+    '"View Full Size" under an app picture': [fullSize, 'yes', 'no'],
+    'heading of a block on an app page': [leftHeadings, 'start', 'center'],
+  })
+  await browser.close()
+}
+
+// A lifted card leaves a gap under it. With the cursor there, the site's card stays up.
+async function cardHoverSteady() {
+  const { browser, context } = await open({ viewport: { width: 1280, height: 900 } })
+  const atTheEdge = async (url) => {
+    const page = await context.newPage()
+    await page.goto(url)
+    const card = page.locator('[data-slot=card]').first()
+    await card.evaluate((e) => e.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await page.waitForTimeout(1200)
+    const box = await card.boundingBox()
+    const lifts = []
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height - 3)
+    for (let i = 0; i < 30; i++) {
+      await page.mouse.move(box.x + box.width / 2 + (i % 2), box.y + box.height - 3)
+      await page.waitForTimeout(50)
+      lifts.push(
+        parseFloat((await card.evaluate((e) => getComputedStyle(e).translate)).split(' ')[1] ?? 0)
+      )
+    }
+    return lifts.slice(-10).every((lift) => lift === -8) ? 'stays up' : 'drops'
+  }
+  const key = 'card with the cursor at its bottom edge'
+  const [site, ours] = [await atTheEdge(siteUrl), await atTheEdge(previewUrl('ProjectCard'))]
+  settle('ProjectCard hover at the edge', site === ours ? [] : [{ key, site, ours }], {
+    [key]: [steady, 'stays up', 'drops'],
+  })
   await browser.close()
 }
 
@@ -528,7 +809,7 @@ async function menuWorks() {
   const { browser, context } = await open()
   const page = await context.newPage()
   await page.goto(previewUrl('NavBar'))
-  const nav = navBar(page, 2) // the narrow one, which starts open
+  const nav = page.locator('nav[aria-label=Main]').nth(2) // the narrow one, which starts open
   const button = nav.locator('button[aria-controls]')
   const problems = []
   const expect = async (label, when) => {
@@ -640,7 +921,9 @@ async function revealMatches() {
   const ours = page.locator('main > div')
   const problems = []
   const compare = async (when, names) => {
-    const [expected, actual] = await Promise.all([styles(theirs, names), styles(ours, names)])
+    const [expected, actual] = await Promise.all(
+      [theirs, ours].map(async (block) => (await look(block, { names }))[0].facts)
+    )
     const values = (list) => [...new Set(list.split(', '))].join() // one per transitioned property
     for (const p of names)
       if (values(expected[p]) !== values(actual[p]))
@@ -697,36 +980,55 @@ async function fieldsTakeRefs() {
   await browser.close()
 }
 
-// A few browsers at a time
+const only = process.argv[2]
 const jobs = [
-  ...[...new Set(pairs.map((p) => p.component))].map(
-    (c) => () => matchesSite(pairs.filter((p) => p.component === c))
+  ...blocks.flatMap((block) =>
+    (block.at ?? [1280]).map((width) => [block.component, () => matchesSite(block, width)])
   ),
-  followsTokens,
-  menuWorks,
-  notifyFormWorks,
-  revealMatches,
-  hoverStaysStill,
-  fieldsTakeRefs,
-  async () =>
-    report(
-      'The hero is still with Reduce Motion',
-      (await staysStill('reduce')) ? [] : ['something moved']
-    ),
-  async () =>
-    report(
-      'The hero moves without it',
-      (await staysStill('no-preference')) ? ['nothing moved'] : []
-    ),
-]
+  ['ProjectCard', cardHoverSteady],
+  ['IconLink', partsNotInBoth],
+  ['FeatureCard', followsTokens],
+  ['NavBar', menuWorks],
+  ['NotifyForm', notifyFormWorks],
+  ['Reveal', revealMatches],
+  ['BrandButton', hoverStaysStill],
+  ['FormField', fieldsTakeRefs],
+  [
+    'Hero',
+    async () =>
+      report(
+        'The hero is still with Reduce Motion',
+        (await staysStill('reduce')) ? [] : ['something moved']
+      ),
+  ],
+  [
+    'Hero',
+    async () =>
+      report(
+        'The hero moves without it',
+        (await staysStill('no-preference')) ? ['nothing moved'] : []
+      ),
+  ],
+].filter(([component]) => !only || component === only)
+if (!jobs.length) {
+  console.log(`Nothing checks ${only}`)
+  process.exit(1)
+}
+// A few browsers at a time
 await Promise.all(
-  Array.from({ length: 6 }, async () => {
+  Array.from({ length: 8 }, async () => {
     while (jobs.length) {
-      const job = jobs.shift()
-      await job().catch((error) => report(`${job.name || 'A check'} stopped`, [error.message]))
+      const [component, job] = jobs.shift()
+      await job().catch((error) => report(`${component} check stopped`, [error.message]))
     }
   })
 )
-console.log(failed ? `\n${failed} failed` : '\nAll passed')
-if (waiting) console.log(`${waiting} known differences waiting for a decision`)
+
+for (const [subject, found] of undecided) {
+  const [[name, first]] = found
+  const more = found.length > 1 ? ` (and ${found.length - 1} more)` : ''
+  console.log(`wait ${subject}${more}\n       ${name}, ${first}`)
+}
+console.log(failed ? `\n${failed} failed` : '\nNothing new differs from the site')
+if (undecided.size) console.log(`${undecided.size} subjects still differ and wait for a decision`)
 process.exit(failed ? 1 : 0)

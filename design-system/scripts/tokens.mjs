@@ -95,7 +95,7 @@ A('white', 5, 'Fill of a skill chip. Not used on the site now.')
 A(
   'white',
   10,
-  'The hairline: border of every card, the nav, the footer and the rows of a list. Also the resting fill of icon links and the hover fill of the menu button. 1.2:1, so decorative only.'
+  'The hairline: border of every card, the nav, the footer and the rows of a list. Also the resting fill of icon links and the hover fill of the menu button and of skill chips, which the site does not use now. 1.2:1, so decorative only.'
 )
 A('white', 30, 'Hovered border of a compact project card; hero particles.')
 A('white', 40, 'Border of a text field. 3.8:1 on a form card.')
@@ -218,10 +218,13 @@ const spacing = [
   sp(20, 'Vertical padding of every section.'),
   sp(24, 'Width of the heading rule.'),
   sp(28, 'Top padding of an app page header, which clears the nav bar.'),
-  sp(48, 'Image height on a compact project card, its caption included.'),
+  sp(
+    48,
+    'Image height on a compact ProjectCard, its caption included. The site differs: undecided.'
+  ),
   sp(
     64,
-    'Image height on a featured project card, its caption included, and on a stacked lead card.'
+    'Image height on a featured ProjectCard, its caption included, and on a stacked lead one. The site differs on phones and tablets: undecided.'
   ),
 ]
 const T = {
