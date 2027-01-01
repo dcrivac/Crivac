@@ -8,7 +8,7 @@ const link = 'text-emerald-400 underline underline-offset-4'
 
 <Page
   title="Privacy | Crivac Creations"
-  description="What crivac.com collects through its forms, and what I do with it."
+  description="What the forms on crivac.com send, what Cloudflare collects, and how to ask me to delete your information."
   path="/privacy"
 >
   <main class="mx-auto max-w-2xl px-6 pt-32 pb-20 text-gray-300">
@@ -50,26 +50,27 @@ const link = 'text-emerald-400 underline underline-offset-4'
     <h2 class={heading}>Cookies and Analytics</h2>
     <p>
       I have not added advertising, cookies or analytics of my own. Cloudflare, which runs this
-      site's servers, adds three scripts to its pages.
+      site's servers, can add three scripts to its pages.
     </p>
     <p class="mt-3">
-      Web Analytics counts page views and measures how fast pages load. Your browser sends
-      Cloudflare the address of the page, the page you came from, load times and some details about
-      your browser and device. Cloudflare says this uses no cookies and does not store your IP
-      address.
+      Web Analytics counts page views and measures how fast pages load and react. I can see the
+      totals. Your browser sends Cloudflare the address of the page, the page you came from,
+      timings, and some details about your browser and device. It can also say which part of the
+      page was the largest to appear, and which part you clicked or typed in when it timed how fast
+      the page reacted. Cloudflare says this uses no cookies and does not store your IP address.
     </p>
     <p class="mt-3">
       A bot check looks for automated programs. It runs in your browser and sends data to
       Cloudflare. It can set a cookie called cf_clearance, which holds the result.
     </p>
     <p class="mt-3">
-      The third script is for AI agents. It offers an agent working in your browser a few tools,
-      such as one that reads where a picture came from. In a browser without that feature, it does
-      nothing. If an agent uses one, the script can tell Cloudflare the tool's name and whether it
-      worked.
+      The third script is for AI agents. It offers an agent working in your browser two tools for
+      finding out where a picture came from. In a browser without that feature, it does nothing. In
+      a browser with it, the script contacts this site when a page loads. If an agent uses a tool,
+      the script can tell Cloudflare the tool's name, how long it took and whether it worked.
     </p>
     <p class="mt-3">
-      Read the{' '}
+      If a connection to the site fails, your browser may report that to Cloudflare. Read the{' '}
       <a href="https://www.cloudflare.com/privacypolicy/" class={link}>
         Cloudflare privacy policy
       </a>

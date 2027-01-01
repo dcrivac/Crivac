@@ -502,18 +502,31 @@ test('the privacy page says what Cloudflare adds to the pages', async ({ page })
   const main = page.getByRole('main')
   for (const claim of [
     'I have not added advertising, cookies or analytics of my own.',
-    'Web Analytics counts page views and measures how fast pages load.',
-    'the address of the page, the page you came from, load times and some details about your browser and device',
+    "Cloudflare, which runs this site's servers, can add three scripts to its pages.",
+    'Web Analytics counts page views and measures how fast pages load and react. I can see the totals.',
+    'the address of the page, the page you came from, timings, and some details about your browser and device',
+    'which part of the page was the largest to appear, and which part you clicked or typed in when it timed how fast the page reacted',
     'Cloudflare says this uses no cookies and does not store your IP address.',
     'A bot check looks for automated programs. It runs in your browser and sends data to Cloudflare.',
     'It can set a cookie called cf_clearance, which holds the result.',
-    "If an agent uses one, the script can tell Cloudflare the tool's name and whether it worked.",
+    'two tools for finding out where a picture came from. In a browser without that feature, it does nothing.',
+    'In a browser with it, the script contacts this site when a page loads.',
+    "If an agent uses a tool, the script can tell Cloudflare the tool's name, how long it took and whether it worked.",
+    'If a connection to the site fails, your browser may report that to Cloudflare.',
     'Read the Cloudflare privacy policy.',
   ]) {
     await expect(main).toContainText(claim)
   }
   await expect(main).not.toContainText('I have not added any analytics')
   await expect(main.locator('a[href="https://www.cloudflare.com/privacypolicy/"]')).toBeVisible()
+})
+
+test("the privacy page's description covers the whole page", async ({ page }) => {
+  await page.goto('/privacy')
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    'content',
+    'What the forms on crivac.com send, what Cloudflare collects, and how to ask me to delete your information.'
+  )
 })
 
 test('the contact page has one heading and at most one gradient button', async ({ page }) => {
