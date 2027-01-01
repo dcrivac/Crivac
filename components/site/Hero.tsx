@@ -53,7 +53,8 @@ export function Hero({ name, tagline, children }: HeroProps) {
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 via-blue-500/10 to-purple-500/10" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(16,185,129,0.1),transparent_50%)]" />
         <motion.div
-          className="pointer-events-none absolute h-96 w-96 rounded-full bg-emerald-500/20 blur-3xl"
+          data-cursor-light
+          className="pointer-events-none absolute h-96 w-96 rounded-full bg-emerald-500/20 blur-3xl motion-reduce:hidden"
           style={{ left: lightX, top: lightY, x: '-50%', y: '-50%' }}
         />
       </div>

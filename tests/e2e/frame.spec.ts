@@ -58,6 +58,41 @@ test.describe('on a 320px phone', () => {
     await expect(nav.getByRole('link', { name: 'Apps' })).toBeHidden()
   })
 
+  test('the menu closes when keyboard focus leaves the header', async ({ page }) => {
+    await openHome(page)
+    const nav = mainNav(page)
+    await nav.getByRole('button', { name: 'Open menu' }).click()
+    const about = nav.getByRole('link', { name: 'About' })
+
+    await nav.getByRole('link', { name: 'Contact' }).focus()
+    await page.keyboard.press('Shift+Tab')
+    await expect(about).toBeFocused()
+    await expect(about).toBeVisible()
+
+    await page.keyboard.press('Tab')
+    await page.keyboard.press('Tab')
+    await expect(about).toBeHidden()
+  })
+
+  test('a failed script leaves no dead menu button or fixed header', async ({ page }) => {
+    let blocked = 0
+    await page.route('**/_astro/*.js', (route) => {
+      blocked += 1
+      return route.abort()
+    })
+    await page.goto('/')
+    await page.waitForLoadState('networkidle')
+    expect(blocked).toBeGreaterThan(0)
+    await expect(mainNav(page).getByRole('button', { name: 'Open menu' })).toBeHidden()
+    await expect(mainNav(page)).toHaveCSS('position', 'absolute')
+  })
+
+  test('the header stays on screen once its script has run', async ({ page }) => {
+    await openHome(page)
+    await expect(mainNav(page)).toHaveCSS('position', 'fixed')
+    await expect(mainNav(page).getByRole('button', { name: 'Open menu' })).toBeVisible()
+  })
+
   for (const path of ['/', '/no-such-page']) {
     test(`${path} does not scroll sideways`, async ({ page }) => {
       await page.goto(path)
@@ -96,6 +131,15 @@ test('the home page has one gradient button, for Clipso', async ({ page }) => {
   await expect(button).toHaveAttribute('href', 'https://clipso.app/')
 })
 
+test('the 404 page is branded for the studio', async ({ page }) => {
+  await page.goto('/no-such-page')
+  await expect(page).toHaveTitle('Page Not Found | Crivac Creations')
+  await expect(page.getByRole('link', { name: 'Go to Crivac Creations' })).toHaveAttribute(
+    'href',
+    '/'
+  )
+})
+
 test('the home page hydrates without errors', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
@@ -132,7 +176,33 @@ test.describe('with Reduce Motion on', () => {
     await page.waitForTimeout(500)
     expect(await page.evaluate(() => document.getAnimations().length)).toBe(0)
     await expect(page.locator('[data-particle]')).toHaveCount(0)
+
+    const link = mainNav(page).getByRole('link', { name: 'About' })
+    const heading = page.getByRole('heading', { level: 1 })
+    const before = [await link.boundingBox(), await heading.boundingBox()]
+    const positions = async () => {
+      await page.waitForTimeout(400)
+      return [await link.boundingBox(), await heading.boundingBox()]
+    }
+
+    await link.hover()
+    expect(await positions()).toEqual(before)
+    await page.mouse.down()
+    expect(await positions()).toEqual(before)
+    await page.mouse.move(100, 300)
+    await page.mouse.up()
+    await page.mouse.move(600, 400)
+    expect(await positions()).toEqual(before)
+    await expect(page.locator('[data-cursor-light]')).toBeHidden()
   })
+})
+
+test('the cursor light stops when Reduce Motion is switched on later', async ({ page }) => {
+  await openHome(page)
+  await page.mouse.move(600, 400)
+  await expect(page.locator('[data-cursor-light]')).toBeVisible()
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(page.locator('[data-cursor-light]')).toBeHidden()
 })
 
 test.describe('a revealed block', () => {
@@ -151,8 +221,10 @@ test.describe('a revealed block', () => {
   test('appears when scrolled to', async ({ page }) => {
     await addBlock(page)
     await page.goto('/')
-    expect(await opacity(page)).toBe('0')
+    await expect(page.locator('#block')).not.toHaveAttribute('data-shown', '')
+    await expect.poll(() => opacity(page)).toBe('0')
     await page.locator('#block').scrollIntoViewIfNeeded()
+    await expect(page.locator('#block')).toHaveAttribute('data-shown', '')
     await expect.poll(() => opacity(page)).toBe('1')
   })
 
@@ -160,7 +232,7 @@ test.describe('a revealed block', () => {
     await page.addInitScript(() => Reflect.deleteProperty(window, 'IntersectionObserver'))
     await addBlock(page)
     await page.goto('/')
-    expect(await opacity(page)).toBe('1')
+    await expect.poll(() => opacity(page)).toBe('1')
   })
 
   test.describe('with Reduce Motion on', () => {
@@ -169,7 +241,7 @@ test.describe('a revealed block', () => {
     test('is there from the start', async ({ page }) => {
       await addBlock(page)
       await page.goto('/')
-      expect(await opacity(page)).toBe('1')
+      await expect.poll(() => opacity(page)).toBe('1')
     })
   })
 })
