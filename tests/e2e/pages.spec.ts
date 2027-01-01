@@ -94,9 +94,20 @@ test.describe('the home page', () => {
     await expect(link('GitHub')).toHaveAttribute('href', 'https://github.com/dcrivac')
     await expect(link('Email')).toHaveAttribute('href', 'mailto:admin@crivac.com')
     await expect(main.locator('a[href="/how-i-build"]')).toBeVisible()
-    await link('Scroll to the apps').click()
+    // It never stops moving, so a mouse click would wait for it forever.
+    await link('Scroll to the apps').press('Enter')
     await expect(page).toHaveURL('/#apps')
     await expect(page.locator('#apps')).toBeInViewport()
+  })
+
+  test('keeps the hero introduction to three lines', async ({ page }) => {
+    await page.goto('/')
+    const lines = await page.getByText('I build each app').evaluate((lead) => {
+      const range = document.createRange()
+      range.selectNodeContents(lead)
+      return new Set([...range.getClientRects()].map((line) => Math.round(line.top))).size
+    })
+    expect(lines).toBeLessThanOrEqual(3)
   })
 
   test('hides the scroll arrow on a very short screen', async ({ page }) => {
@@ -167,6 +178,24 @@ for (const app of apps) {
     })
   })
 }
+
+test('headings on black have the purple rule, and those on gray the emerald one', async ({
+  page,
+}) => {
+  for (const path of ['/', '/apps/quickroute', '/contact', '/privacy']) {
+    await page.goto(path)
+    const accents = await page
+      .locator('[data-accent]')
+      .evaluateAll((rules) =>
+        rules.map((rule) => [
+          rule.getAttribute('data-accent'),
+          rule.closest('.bg-gray-900') ? 'emerald' : 'purple',
+        ])
+      )
+    expect(accents.length).toBeGreaterThan(0)
+    for (const [shown, expected] of accents) expect(shown, path).toBe(expected)
+  }
+})
 
 test('an app address with a trailing slash goes to the page', async ({ page, request }) => {
   const response = await request.get('/apps/clipso/', { maxRedirects: 0 })

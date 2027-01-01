@@ -6,6 +6,8 @@ export interface AppImage {
   width: number
   height: number
   caption?: string
+  /** The part to keep when a card crops the picture. The middle, if left out. */
+  keep?: 'top' | 'top-left'
 }
 export interface StudioApp {
   slug: string
@@ -13,6 +15,7 @@ export interface StudioApp {
   status: AppStatus
   placement: 'lead' | 'featured' | 'compact'
   platforms: string[]
+  technologies?: string[]
   tagline: string
   points: string[]
   how: string
@@ -34,6 +37,7 @@ export const apps: StudioApp[] = [
     status: 'Shipped',
     placement: 'lead',
     platforms: ['Mac'],
+    technologies: ['Swift', 'SwiftUI', 'Core Data', 'NaturalLanguage'],
     tagline: 'Finds what you copied by meaning, not just keywords.',
     points: [
       'Smart search, part of Pro, finds a clip when you remember the idea but not the words.',
@@ -63,6 +67,7 @@ export const apps: StudioApp[] = [
     status: 'In development',
     placement: 'featured',
     platforms: ['iPhone', 'Android'],
+    technologies: ['Flutter', 'Dart', 'Google Maps'],
     tagline: "Sorts a driver's delivery stops into a shorter route.",
     points: [
       'Search for an address and pick it from the suggestions instead of typing it all out.',
@@ -88,6 +93,7 @@ export const apps: StudioApp[] = [
       width: 1200,
       height: 600,
       caption: 'Sample data',
+      keep: 'top-left',
     },
     claude:
       'Claude helped me replace a route search that froze the app at nine or more stops with the one it uses now.',
@@ -98,6 +104,7 @@ export const apps: StudioApp[] = [
     status: 'In development',
     placement: 'featured',
     platforms: [],
+    technologies: ['JavaScript'],
     tagline: 'Free-play blackjack that teaches you the right move, and why.',
     points: [
       'Get the right play and a short reason after every practice hand.',
@@ -113,6 +120,7 @@ export const apps: StudioApp[] = [
         alt: 'Velvet 21 practice hand, a soft 18 against a dealer 9. The player chose Stand, and the trainer explains why the book play is Hit',
         width: 1600,
         height: 837,
+        keep: 'top',
       },
       {
         src: '/projects/blackjack/strategy-chart.webp',
@@ -130,6 +138,7 @@ export const apps: StudioApp[] = [
     status: 'Beta',
     placement: 'compact',
     platforms: ['Web'],
+    technologies: ['TypeScript', 'Cloudflare Workers', 'D1'],
     tagline: 'Tells junkyard pickers which cars and parts are worth pulling.',
     points: [
       'See the profit math for every part: eBay price, yard price, labor, fees and shipping.',
@@ -164,6 +173,7 @@ export const apps: StudioApp[] = [
       width: 1200,
       height: 600,
       caption: 'Sample data',
+      keep: 'top-left',
     },
     claude:
       'Claude helped me move the app to Cloudflare Workers, and it also suggests the parts and reads the VIN photos inside the app.',
@@ -174,6 +184,7 @@ export const apps: StudioApp[] = [
     status: 'In development',
     placement: 'compact',
     platforms: ['Mac'],
+    technologies: ['Swift', 'SwiftUI', 'Vision'],
     tagline: 'Turns tables in PDFs, even scans, into clean Excel files.',
     points: [
       'Scanned pages work the same way as digital PDFs.',

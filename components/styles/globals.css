@@ -134,6 +134,14 @@
   --text-8xl: 6rem;
   --text-9xl: 8rem;
   --animate-shimmer: shimmer 3s ease infinite;
+  --animate-nudge: nudge 2s ease-in-out infinite;
+
+  /* transform, so the translate utilities still place the element */
+  @keyframes nudge {
+    50% {
+      transform: translateY(15px);
+    }
+  }
 
   @keyframes shimmer {
     0%,
