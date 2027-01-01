@@ -191,8 +191,8 @@
  },
  "lastChange": {
   "by": "David Crivac",
-  "at": "2026-12-31T02:51:35.879Z",
-  "via": "GitHub · dcrivac/Crivac@58a511c",
-  "note": "Matched to the site fixes: buttons, focus ring, nav menu, form fields"
+  "at": "2027-01-01T13:18:02.000Z",
+  "via": "GitHub · dcrivac/Crivac",
+  "note": "Form fields pass their ref on, so form libraries can read them"
  }
 }

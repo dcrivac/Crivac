@@ -65,10 +65,19 @@ Pull requests only build, so a broken build shows up before merge.
 - The site moved off SiteGround in Nov 2026. The old `SSH_*` / `REMOTE_PATH` secrets are unused.
 
 ## Design system
-`design-system/` is the source of the "Crivac Creations" design system, a private Claude artifact that
-documents this site's look. It isn't deployed: `tsconfig.json` and the `@source not` line in
-`components/styles/globals.css` keep it out of the site build. After changing the site's look, follow
-`design-system/README.md` to update it. `npm run check` in that folder shows where the two differ.
+**"Crivac Creations" is the default design system for crivac.com, including the current overhaul.**
+Use it for every new or changed page, section and component. Don't start from another look, a template
+or stock shadcn/ui styling unless David asks for one.
+
+1. Before design work, read `design-system/project/README.md` (the brand book), then the README of each
+   component you use in `design-system/project/components/`. Follow their rules.
+2. Use its tokens, components, icons and voice. If the overhaul needs something it lacks, say so, then
+   add it to `design-system/` and the site in the same pull request.
+3. Run `npm run check` in `design-system/`. It shows where the site and the design system differ.
+
+The source is in `design-system/`; its README covers commands and updates. The same system is a private
+Claude artifact, so after changing `design-system/`, update the artifact too. This folder isn't deployed:
+`tsconfig.json` and the `@source not` line in `components/styles/globals.css` keep it out of the site build.
 
 ## Editing on the go
 This repo is connected to Claude Code on the web (claude.ai/code). From a phone or browser:

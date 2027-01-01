@@ -106,8 +106,11 @@ export function BrandButton({
   )
 }
 
-/* ContactSection.tsx fields */
-export function FormField({ label, error, id, multiline = false, className, ...props }: any) {
+/* ContactSection.tsx fields. React 18 passes a ref on only through forwardRef, and react-hook-form needs it */
+export const FormField = React.forwardRef<any, any>(function FormField(
+  { label, error, id, multiline = false, className, ...props },
+  ref
+) {
   const auto = React.useId()
   const fid = id ?? auto
   const field = cn(
@@ -122,9 +125,9 @@ export function FormField({ label, error, id, multiline = false, className, ...p
         {label}
       </label>
       {multiline ? (
-        <Textarea id={fid} rows={5} className={field} {...aria} {...props} />
+        <Textarea ref={ref} id={fid} rows={5} className={field} {...aria} {...props} />
       ) : (
-        <Input id={fid} className={field} {...aria} {...props} />
+        <Input ref={ref} id={fid} className={field} {...aria} {...props} />
       )}
       {error && (
         <p id={`${fid}-error`} className="mt-1 text-sm text-red-400">
@@ -133,7 +136,7 @@ export function FormField({ label, error, id, multiline = false, className, ...p
       )}
     </div>
   )
-}
+})
 
 /* HeroSection.tsx, ContactSection.tsx, ProjectsSection.tsx icon links */
 const iconLink = {
