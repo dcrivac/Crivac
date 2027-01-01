@@ -3,7 +3,7 @@
 Personal portfolio for David Crivac, live at **https://crivac.com** (www.crivac.com redirects there).
 
 ## Stack
-- **Vite 6 + React 18 + TypeScript**, Tailwind CSS v4, shadcn/ui, framer-motion.
+- **Vite 8 + React 18 + TypeScript**, Tailwind CSS v4, shadcn/ui, framer-motion.
 - Single-page scroll site — **no client-side router**. All sections render in `App.tsx`.
 
 ## How to edit content (most common task)
