@@ -38,10 +38,10 @@ export function StatusBadge(props: StatusBadgeProps): JSX.Element
 export interface TechChipProps { variant?: 'pill' | 'skill' | 'tag'; className?: string; children: React.ReactNode }
 export function TechChip(props: TechChipProps): JSX.Element
 export interface FormFieldProps extends React.InputHTMLAttributes<HTMLInputElement> { label: string; error?: string; multiline?: boolean }
-export function FormField(props: FormFieldProps): JSX.Element
+export const FormField: React.ForwardRefExoticComponent<FormFieldProps & React.RefAttributes<HTMLInputElement | HTMLTextAreaElement>>
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {}
-export function Input(props: InputProps): JSX.Element
+export const Input: React.ForwardRefExoticComponent<InputProps & React.RefAttributes<HTMLInputElement>>
 export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {}
-export function Textarea(props: TextareaProps): JSX.Element
+export const Textarea: React.ForwardRefExoticComponent<TextareaProps & React.RefAttributes<HTMLTextAreaElement>>
 export interface RevealProps { from?: 'up' | 'left' | 'right'; delay?: number; duration?: number; className?: string; children: React.ReactNode }
 export function Reveal(props: RevealProps): JSX.Element

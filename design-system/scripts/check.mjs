@@ -214,12 +214,42 @@ async function menuWorks() {
   await browser.close()
 }
 
+// A form library such as react-hook-form reads each field through its ref
+async function fieldsTakeRefs() {
+  const { browser, context } = await open()
+  const page = await context.newPage()
+  await page.goto(previewUrl('FormField'))
+  const problems = await page.evaluate(async () => {
+    const { Crivac, React, ReactDOM } = window
+    const cases = [
+      ['Input', {}, 'INPUT'],
+      ['Textarea', {}, 'TEXTAREA'],
+      ['FormField', { label: 'Name' }, 'INPUT'],
+      ['FormField', { label: 'Message', multiline: true }, 'TEXTAREA'],
+    ]
+    const refs = cases.map(() => React.createRef())
+    const fields = cases.map(([name, props], i) =>
+      React.createElement(Crivac[name], { ...props, key: i, ref: refs[i] })
+    )
+    const root = ReactDOM.createRoot(document.body.appendChild(document.createElement('div')))
+    root.render(fields)
+    await new Promise((done) => setTimeout(done, 200))
+    return cases.flatMap(([name, props, tag], i) => {
+      const got = refs[i].current?.tagName
+      return got === tag ? [] : [`${name} ${JSON.stringify(props)}: expected ${tag}, got ${got}`]
+    })
+  })
+  report('Form fields pass their ref to the field', problems)
+  await browser.close()
+}
+
 await Promise.all([
   ...[...new Set(pairs.map((p) => p.component))].map((c) =>
     matchesSite(pairs.filter((p) => p.component === c))
   ),
   followsTokens(),
   menuWorks(),
+  fieldsTakeRefs(),
   Promise.all([staysStill('reduce'), staysStill('no-preference')]).then(([reduce, normal]) => {
     report('The hero is still with Reduce Motion', reduce ? [] : ['something moved'])
     report('The hero moves without it', normal ? ['nothing moved'] : [])

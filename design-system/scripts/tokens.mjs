@@ -420,7 +420,7 @@ const T = {
   meta: {
     source: 'github',
     repo: 'dcrivac/Crivac',
-    ref: 'main@58a511c',
+    ref: 'main@9235d7f',
     package: '.',
     paths: {
       tokens: ['components/styles/globals.css', 'tailwindcss@4.1.15 theme.css'],
@@ -443,7 +443,7 @@ const T = {
       FormField: 'components/ContactSection.tsx',
       ContactRow: 'components/ContactSection.tsx',
     },
-    synced: '2026-12-31',
+    synced: '2027-01-01',
   },
 }
 fs.writeFileSync(path.join(project, 'tokens.json'), JSON.stringify(T, null, 1))
