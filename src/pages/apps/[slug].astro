@@ -15,6 +15,12 @@ export const getStaticPaths = () =>
 
 const { app } = Astro.props
 
+// The picture scripts/share-images.mjs puts on this app's share image.
+const shared = app.card ?? app.images[0]
+const shareAlt = [`${app.name}: ${app.tagline}`, shared && `${shared.alt}.`, shared?.caption]
+  .filter(Boolean)
+  .join(' ')
+
 // Wide pictures get a full row. Narrower ones share a row, and one alone sits beside the points.
 const isWide = ({ width, height }: AppImage) => width / height > 1.5
 const wide = app.images.filter(isWide)
@@ -38,7 +44,13 @@ const details = [
 const blockTitle = 'mb-6 text-2xl font-normal text-white'
 ---
 
-<Page title={`${app.name} | Crivac Creations`} description={app.tagline} path={`/apps/${app.slug}`}>
+<Page
+  title={`${app.name} | Crivac Creations`}
+  description={app.tagline}
+  path={`/apps/${app.slug}`}
+  shareImage={`/share/${app.slug}.png`}
+  {shareAlt}
+>
   <main>
     <AppPageHeader app={app} />
 

@@ -7,10 +7,9 @@ import IconLink from '@/components/site/IconLink.astro'
 import Reveal from '@/components/site/Reveal.astro'
 import SectionHeading from '@/components/site/SectionHeading.astro'
 import { apps, type StudioApp } from '@/src/data/apps'
+import { studioName as name, tagline } from '@/src/data/site'
 import Page from '@/src/layouts/Page.astro'
 
-const name = 'Crivac Creations'
-const tagline = 'Quality apps and games, built with Claude.'
 const lead =
   "I build each app with Claude's help. Clipso, a clipboard manager for your Mac, is ready today. A route planner for delivery drivers and a game that teaches blackjack are in development."
 
@@ -24,7 +23,7 @@ const howIBuild = [
 ]
 ---
 
-<Page title={name} description={tagline} path="/">
+<Page title={`${name} | Apps and Games Built With Claude`} description={tagline} path="/">
   <main>
     <Hero client:load {name} {tagline} {lead} more={{ label: 'Scroll to the apps', href: '#apps' }}>
       <ButtonLink href="https://clipso.app/" variant="gradient">

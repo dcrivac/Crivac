@@ -1,6 +1,6 @@
 # robots.txt for https://crivac.com/
 # Format: RFC 9309 (Robots Exclusion Protocol)
-# Public portfolio - full crawling is intentional.
+# Public studio site - full crawling is intentional.
 
 User-agent: *
 Allow: /
