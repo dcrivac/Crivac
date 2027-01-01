@@ -145,6 +145,16 @@ test.describe('the home page', () => {
     }
   })
 
+  test('zooms card pictures 3% under the cursor', async ({ page }) => {
+    await page.goto('/')
+    for (const app of apps) {
+      const picture = card(page, app).locator('[data-picture] img')
+      await expect(picture).toHaveCSS('scale', 'none')
+      await card(page, app).hover()
+      await expect(picture).toHaveCSS('scale', '1.03')
+    }
+  })
+
   // 767 to 1024 covers both sides of each width where the cards change columns.
   for (const width of [320, 600, 640, 767, 768, 1023, 1024, 1280]) {
     test(`shows the full width of card pictures at ${width}px`, async ({ page }) => {

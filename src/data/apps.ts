@@ -42,7 +42,7 @@ export const apps: StudioApp[] = [
     placement: 'lead',
     platforms: ['Mac'],
     technologies: ['Swift', 'SwiftUI', 'NaturalLanguage'],
-    tagline: 'Finds what you copied by meaning, not just keywords.',
+    tagline: 'Keeps what you copy and helps you find it later.',
     points: [
       'Smart search, part of Pro, can find a clip when you remember the idea but not the words.',
       'Filter your clips by type, such as code, links or email, or add your own tags. Both are free.',

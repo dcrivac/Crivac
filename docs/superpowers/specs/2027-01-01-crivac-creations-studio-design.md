@@ -69,8 +69,8 @@ Crivac Creations              Apps  How I Build  About  Contact
                        [ Get Clipso ]
 
   Clipso  (Shipped)
-  +-------------------------------+  Finds what you copied by
-  |          screenshot           |  meaning, not just keywords.
+  +-------------------------------+  Keeps what you copy and
+  |          screenshot           |  helps you find it later.
   +-------------------------------+  Learn More
 
   In the Works

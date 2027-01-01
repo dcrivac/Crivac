@@ -223,7 +223,7 @@ export const apps: StudioApp[]
 
 | App | Status | Placement | Platforms | Tagline |
 |---|---|---|---|---|
-| Clipso | Shipped | lead | Mac | Finds what you copied by meaning, not just keywords. |
+| Clipso | Shipped | lead | Mac | Keeps what you copy and helps you find it later. |
 | QuickRoute | In development | featured | iPhone, Android | Puts a driver's delivery stops in the fastest order. |
 | Velvet 21 (slug `blackjack`) | In development | featured | (empty) | Free-play blackjack that teaches you the right move, and why. |
 | Yard Picker Pro | Beta | compact | Web | Tells junkyard pickers which cars and parts are worth pulling. |

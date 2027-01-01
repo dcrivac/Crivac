@@ -46,6 +46,10 @@ test.each(['clipso', 'quickroute', 'yard-picker-pro', 'pdftoexcel-pro'])(
   }
 )
 
+test('Clipso has its approved tagline', () => {
+  expect(bySlug('clipso').tagline).toBe('Keeps what you copy and helps you find it later.')
+})
+
 test('Clipso pictures of smart search say it is a Pro feature', () => {
   const pro = pictures(bySlug('clipso')).filter((image) => image.caption?.includes('Pro feature'))
   expect(pro.map((image) => image.src)).toEqual([
