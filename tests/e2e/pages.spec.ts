@@ -371,16 +371,16 @@ test.describe('a card under the cursor', () => {
   test('stays up, and opens, with the cursor on its bottom edge', async ({ page }) => {
     const quickroute = await settle(page)
     const { x, y, width, height } = (await quickroute.boundingBox())!
-    await page.mouse.move(x + width / 2, y + height - 3)
+    const nudge = (step: number) => page.mouse.move(x + width / 2 + (step % 2), y + height - 3)
+    await nudge(0)
     await page.waitForTimeout(800)
-    const tops = await quickroute.evaluate(async (element) => {
-      const seen: number[] = []
-      for (let frame = 0; frame < 60; frame++) {
-        await new Promise(requestAnimationFrame)
-        seen.push(element.getBoundingClientRect().top)
-      }
-      return seen
-    })
+    // The browser looks again at what is under the cursor when the cursor moves.
+    const tops: number[] = []
+    for (let step = 1; step <= 30; step++) {
+      await nudge(step)
+      await page.waitForTimeout(30)
+      tops.push((await quickroute.boundingBox())!.y)
+    }
     for (const top of tops) expect(top).toBeCloseTo(y - 8, 0)
     await page.mouse.click(x + width / 2, y + height - 3)
     await expect(page).toHaveURL('/apps/quickroute')
