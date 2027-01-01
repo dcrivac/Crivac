@@ -54,5 +54,5 @@ jobs:
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          wranglerVersion: "4.166.0"
+          wranglerVersion: "4.177.0"
           command: deploy
