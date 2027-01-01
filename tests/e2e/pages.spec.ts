@@ -271,6 +271,49 @@ test.describe('blocks that slide in', () => {
   })
 })
 
+test('keyboard focus outlines the whole card', async ({ page }) => {
+  await page.goto('/')
+  const link = page.getByRole('link', { name: 'QuickRoute', exact: true })
+  await link.focus()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  await expect(link).toBeFocused()
+  const outline = await link.evaluate((element) => {
+    const cover = getComputedStyle(element, '::after')
+    return [cover.outlineStyle, cover.outlineWidth, parseFloat(cover.width)]
+  })
+  const { width } = (await card(page, apps[1]).boundingBox())!
+  expect(outline.slice(0, 2)).toEqual(['solid', '3px'])
+  expect(Math.abs((outline[2] as number) - width)).toBeLessThan(3)
+})
+
+test.describe('a card under the cursor', () => {
+  const lift = async (page: Page) => {
+    await page.goto('/')
+    const quickroute = card(page, apps[1])
+    await quickroute.scrollIntoViewIfNeeded()
+    await expect.poll(async () => new Set(await opacities(page)).has('1')).toBe(true)
+    await page.waitForTimeout(1200)
+    const top = async () => (await quickroute.boundingBox())!.y
+    const before = await top()
+    await quickroute.hover()
+    await page.waitForTimeout(800)
+    return before - (await top())
+  }
+
+  test('lifts', async ({ page }) => {
+    expect(await lift(page)).toBeCloseTo(8, 0)
+  })
+
+  test.describe('with Reduce Motion on', () => {
+    test.use({ contextOptions: { reducedMotion: 'reduce' } })
+
+    test('stays still', async ({ page }) => {
+      expect(await lift(page)).toBe(0)
+    })
+  })
+})
+
 test('QuickRoute never promises the fastest route', async ({ request }) => {
   for (const path of ['/', '/apps/quickroute']) {
     expect(await (await request.get(path)).text(), path).not.toMatch(/fastest/i)
