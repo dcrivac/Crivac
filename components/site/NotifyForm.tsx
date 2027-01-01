@@ -10,7 +10,7 @@ const schema = z.object({
 type NotifyData = z.infer<typeof schema>
 
 export function NotifyForm({ accessKey, appName }: { accessKey: string; appName: string }) {
-  const { state, send, clear, formProps } = useSend(accessKey)
+  const { state, send, clear, unlessSent, formProps } = useSend(accessKey)
   const {
     register,
     handleSubmit,
@@ -25,7 +25,7 @@ export function NotifyForm({ accessKey, appName }: { accessKey: string; appName:
   }, clear)
 
   return (
-    <form {...formProps} onSubmit={submit} className="space-y-4">
+    <form {...formProps} onSubmit={unlessSent(submit)} className="space-y-4">
       <HiddenFields values={{ access_key: accessKey, subject }} />
       <FormField
         label="Email"

@@ -317,6 +317,36 @@ test.describe('the notify form', () => {
   })
 })
 
+for (const [path, title, error] of [
+  ['/contact', 'Message sent successfully!', 'First name must be at least 2 characters'],
+  [notifyPath, "You're on the list", 'Please enter a valid email address'],
+] as const) {
+  test(`${path} keeps the sent message until a field changes`, async ({ page }) => {
+    test.skip(path !== '/contact' && !notifyApp, noNotifyApp)
+    await open(page, path)
+    if (path === '/contact') await fillContact(page)
+    else await field(page, 'Email').fill('me@example.com')
+    await sendButton(page).click()
+    await expect(status(page)).toContainText(title)
+
+    await sendButton(page).click()
+    await sendButton(page).press('Enter')
+    await field(page, 'Email').press('Enter')
+    await page.waitForTimeout(300)
+    await expect(status(page)).toContainText(title)
+    await expect(page.locator('[aria-invalid="true"]')).toHaveCount(0)
+    expect(sent).toHaveLength(1)
+    await expect(page).toHaveURL(path)
+
+    // From here on it is a new message, checked like the first.
+    await field(page, 'Email').fill('me@')
+    await expect(status(page)).toBeEmpty()
+    await sendButton(page).click()
+    await expect(page.getByText(error)).toBeVisible()
+    expect(sent).toHaveLength(1)
+  })
+}
+
 for (const path of ['/contact', notifyPath]) {
   test(`${path} sends the hidden botcheck box only when something ticks it`, async ({ page }) => {
     test.skip(path !== '/contact' && !notifyApp, noNotifyApp)
@@ -467,6 +497,24 @@ test('the privacy page says what the services keep', async ({ page }) => {
   await expect(main.locator('a[href="https://web3forms.com/privacy"]')).toBeVisible()
 })
 
+test('the privacy page says what Cloudflare adds to the pages', async ({ page }) => {
+  await page.goto('/privacy')
+  const main = page.getByRole('main')
+  for (const claim of [
+    'I have not added advertising, cookies or analytics of my own.',
+    'Web Analytics counts page views and measures how fast pages load.',
+    'the address of the page, the page you came from, load times and some details about your browser and device',
+    'Cloudflare says this uses no cookies and does not store your IP address.',
+    'It can set a cookie called cf_clearance, which holds the result.',
+    "If an agent uses one, the script can tell Cloudflare the tool's name and whether it worked.",
+    'Read the Cloudflare privacy policy.',
+  ]) {
+    await expect(main).toContainText(claim)
+  }
+  await expect(main).not.toContainText('I have not added any analytics')
+  await expect(main.locator('a[href="https://www.cloudflare.com/privacypolicy/"]')).toBeVisible()
+})
+
 test('the contact page has one heading and at most one gradient button', async ({ page }) => {
   await page.goto('/contact')
   await expect(page.getByRole('heading', { level: 1, name: 'Get In Touch' })).toBeVisible()
@@ -497,24 +545,6 @@ test.describe('on a 320px phone', () => {
   test.use({ viewport: { width: 320, height: 568 } })
 
   test('the result of sending is scrolled into view', async ({ page }) => {
-test('the privacy page says what Cloudflare adds to the pages', async ({ page }) => {
-  await page.goto('/privacy')
-  const main = page.getByRole('main')
-  for (const claim of [
-    'I have not added advertising, cookies or analytics of my own.',
-    'Web Analytics counts page views and measures how fast pages load.',
-    'the address of the page, the page you came from, load times and some details about your browser and device',
-    'Cloudflare says this uses no cookies and does not store your IP address.',
-    'It can set a cookie called cf_clearance, which holds the result.',
-    "If an agent uses one, the script can tell Cloudflare the tool's name and whether it worked.",
-    'Read the Cloudflare privacy policy.',
-  ]) {
-    await expect(main).toContainText(claim)
-  }
-  await expect(main).not.toContainText('I have not added any analytics')
-  await expect(main.locator('a[href="https://www.cloudflare.com/privacypolicy/"]')).toBeVisible()
-})
-
     reply = (route) => route.abort('internetdisconnected')
     await open(page, '/contact')
     await fillContact(page)

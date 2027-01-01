@@ -18,7 +18,7 @@ const schema = z.object({
 type ContactData = z.infer<typeof schema>
 
 export function ContactForm({ accessKey }: { accessKey: string }) {
-  const { state, send, clear, formProps } = useSend(accessKey)
+  const { state, send, clear, unlessSent, formProps } = useSend(accessKey)
   const {
     register,
     handleSubmit,
@@ -41,7 +41,7 @@ export function ContactForm({ accessKey }: { accessKey: string }) {
   }, clear)
 
   return (
-    <form {...formProps} onSubmit={submit} className="space-y-6">
+    <form {...formProps} onSubmit={unlessSent(submit)} className="space-y-6">
       <HiddenFields values={{ access_key: accessKey, from_name: fromName }} />
       <div className="grid gap-6 md:grid-cols-2 md:gap-4">
         <FormField

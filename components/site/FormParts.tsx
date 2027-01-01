@@ -5,6 +5,8 @@ import {
   useRef,
   useState,
   type ComponentPropsWithoutRef,
+  type FormEvent,
+  type FormEventHandler,
   type ReactNode,
 } from 'react'
 import { Loader2 } from 'lucide-react'
@@ -85,11 +87,16 @@ export function useSend(accessKey: string) {
     state,
     send,
     clear: () => setState((now) => (now === 'sending' ? now : 'idle')),
+    // The fields are empty after a send, so another press would only swap the message for errors.
+    unlessSent:
+      (submit: FormEventHandler<HTMLFormElement>) => (event: FormEvent<HTMLFormElement>) =>
+        state === 'sent' ? event.preventDefault() : submit(event),
     // The browser's own checks cover the form until this script can.
     formProps: {
       method: 'post',
       action: web3formsUrl,
       noValidate: mounted,
+      onChange: () => setState((now) => (now === 'sent' ? 'idle' : now)),
     },
   }
 }
