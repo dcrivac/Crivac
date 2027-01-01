@@ -4,7 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { transformSync } from 'esbuild'
-import { open, previewUrl, siteUrl } from './browser.mjs'
+import { components, open, previewUrl, siteUrl } from './browser.mjs'
 import { project, site as siteFolder } from './paths.mjs'
 
 let failed = 0
@@ -729,6 +729,16 @@ async function cardHoverSteady() {
   await browser.close()
 }
 
+async function previewOpens(component) {
+  const { browser, context, errors } = await open()
+  const page = await context.newPage()
+  await page.goto(previewUrl(component))
+  await page.waitForTimeout(300)
+  const drawn = await page.locator('body *:visible:not(script)').count()
+  report(`${component} preview opens`, drawn ? errors : [...errors, 'nothing is drawn'])
+  await browser.close()
+}
+
 async function followsTokens() {
   const { browser, context } = await open()
   const page = await context.newPage()
@@ -985,6 +995,7 @@ const jobs = [
   ...blocks.flatMap((block) =>
     (block.at ?? [1280]).map((width) => [block.component, () => matchesSite(block, width)])
   ),
+  ...components.map((component) => [component, () => previewOpens(component)]),
   ['ProjectCard', cardHoverSteady],
   ['IconLink', partsNotInBoth],
   ['FeatureCard', followsTokens],
