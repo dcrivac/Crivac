@@ -1,8 +1,14 @@
 import { expect, test, type Page, type Request, type Route } from '@playwright/test'
+import { apps } from '../../src/data/apps'
 
 // The access key is a real one in a normal build, so nothing here may hand it to a matcher that
 // prints what it received.
 const endpoint = 'https://api.web3forms.com/submit'
+
+// The sign-up form is on the page of every app that isn't out yet. The first of them stands for all.
+const notifyApp = apps.find((app) => app.action.kind === 'notify')
+const noNotifyApp = 'No app in src/data/apps.ts has the sign-up form, so there is none to test'
+const notifyPath = `/apps/${(notifyApp ?? apps[0]).slug}`
 
 const json = (route: Route, success: boolean) =>
   route.fulfill({
@@ -248,10 +254,12 @@ test.describe('the contact form', () => {
 })
 
 test.describe('the notify form', () => {
+  test.skip(!notifyApp, noNotifyApp)
+
   const button = (page: Page) => page.getByRole('button', { name: 'Notify Me' })
 
   test('says what to fix and sends nothing', async ({ page }) => {
-    await open(page, '/apps/quickroute')
+    await open(page, notifyPath)
     await button(page).click()
     await expectInvalid(page, 'Email', 'Please enter a valid email address')
     await expect(field(page, 'Email')).toBeFocused()
@@ -259,21 +267,21 @@ test.describe('the notify form', () => {
   })
 
   test('sends the trimmed address and the app name', async ({ page }) => {
-    await open(page, '/apps/quickroute')
+    await open(page, notifyPath)
     await field(page, 'Email').fill('  me@example.com ')
     await button(page).click()
-    await expect(status(page)).toContainText("I'll email you when QuickRoute is ready.")
+    await expect(status(page)).toContainText(`I'll email you when ${notifyApp!.name} is ready.`)
     await expect(field(page, 'Email')).toHaveValue('')
     expect(sent).toHaveLength(1)
     expect(await postedFields(page, sent[0])).toEqual({
       email: 'me@example.com',
-      subject: 'Notify me: QuickRoute',
+      subject: `Notify me: ${notifyApp!.name}`,
     })
   })
 
   test('keeps the address and gives mine when sending fails', async ({ page }) => {
     reply = (route) => route.abort('internetdisconnected')
-    await open(page, '/apps/quickroute')
+    await open(page, notifyPath)
     await field(page, 'Email').fill('me@example.com')
     await button(page).click()
     await expect(status(page)).toContainText('Your sign-up may not have gone through')
@@ -284,7 +292,7 @@ test.describe('the notify form', () => {
   test('unlocks and says so when no reply comes', async ({ page }) => {
     reply = () => new Promise(() => {})
     await controlTimeouts(page)
-    await open(page, '/apps/quickroute')
+    await open(page, notifyPath)
     await field(page, 'Email').fill('me@example.com')
     await sendButton(page).click()
     await waitOutTheReply(page)
@@ -298,19 +306,20 @@ test.describe('the notify form', () => {
 
   test('sends once on a double click', async ({ page }) => {
     const release = holdReply()
-    await open(page, '/apps/quickroute')
+    await open(page, notifyPath)
     await field(page, 'Email').fill('me@example.com')
     await sendButton(page).dblclick()
     await expect(sendButton(page)).toHaveText('Sending...')
     await page.waitForTimeout(300)
     release()
-    await expect(status(page)).toContainText('QuickRoute is ready.')
+    await expect(status(page)).toContainText(`${notifyApp!.name} is ready.`)
     expect(sent).toHaveLength(1)
   })
 })
 
-for (const path of ['/contact', '/apps/quickroute']) {
+for (const path of ['/contact', notifyPath]) {
   test(`${path} sends the hidden botcheck box only when something ticks it`, async ({ page }) => {
+    test.skip(path !== '/contact' && !notifyApp, noNotifyApp)
     await open(page, path)
     const botcheck = page.locator('input[name="botcheck"]')
     await expect(botcheck).toHaveAttribute('type', 'checkbox')
@@ -332,9 +341,10 @@ test.describe('with JavaScript off', () => {
 
   for (const [path, subject, required] of [
     ['/contact', undefined, ['firstName', 'lastName', 'email', 'subject', 'message']],
-    ['/apps/quickroute', 'Notify me: QuickRoute', ['email']],
+    [notifyPath, `Notify me: ${notifyApp?.name}`, ['email']],
   ] as const) {
     test(`${path} posts straight to Web3Forms`, async ({ page }) => {
+      test.skip(path !== '/contact' && !notifyApp, noNotifyApp)
       await page.goto(path)
       const form = page.locator('form')
       await expect(form).toHaveAttribute('method', 'post')
@@ -379,12 +389,13 @@ test.describe('with JavaScript off', () => {
       },
     ],
     [
-      '/apps/quickroute',
+      notifyPath,
       { Email: 'me@example.com' },
-      { subject: 'Notify me: QuickRoute', redirect, email: 'me@example.com' },
+      { subject: `Notify me: ${notifyApp?.name}`, redirect, email: 'me@example.com' },
     ],
   ] as const) {
     test(`${path} posts what was typed`, async ({ page }) => {
+      test.skip(path !== '/contact' && !notifyApp, noNotifyApp)
       await page.goto(path)
       const key = await page.locator('input[name="access_key"]').getAttribute('value')
       for (const [label, value] of Object.entries(typedIn)) await field(page, label).fill(value)
@@ -476,7 +487,7 @@ test('the message box is tall enough for a few lines', async ({ page }) => {
 })
 
 test('no page offers a phone number', async ({ request }) => {
-  for (const path of ['/', '/contact', '/privacy', '/apps/quickroute', '/no-such-page']) {
+  for (const path of ['/', '/contact', '/privacy', notifyPath, '/no-such-page']) {
     const html = await (await request.get(path)).text()
     expect(html.includes('tel:'), path).toBe(false)
   }
@@ -496,7 +507,7 @@ test.describe('on a 320px phone', () => {
     await expect(fallbackLink(page)).toBeInViewport()
   })
 
-  for (const path of ['/contact', '/privacy', '/apps/quickroute']) {
+  for (const path of ['/contact', '/privacy', notifyPath]) {
     test(`${path} does not scroll sideways`, async ({ page }) => {
       const response = await page.goto(path)
       expect(response?.status()).toBe(200)

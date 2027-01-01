@@ -2,6 +2,10 @@ import { expect, test, type Locator, type Page } from '@playwright/test'
 import { apps, type StudioApp } from '../../src/data/apps'
 
 const appPath = (app: StudioApp) => `/apps/${app.slug}`
+const leadApp = apps.find((app) => app.placement === 'lead')!
+// A second card that lifts under the cursor, as the lead one does.
+const otherApp = apps.find((app) => app.placement === 'featured') ?? leadApp
+const notifyApp = apps.find((app) => app.action.kind === 'notify')
 const storyPaths = ['/how-i-build', '/about']
 const gradient = (page: Page) => page.locator('[data-variant="gradient"]')
 const card = (page: Page, app: StudioApp) =>
@@ -47,7 +51,7 @@ test.describe('the home page', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Crivac Creations')
     const sections = ['In the Works', 'More from the Studio', 'How I Build']
     const headings = await page.getByRole('main').getByRole('heading', { level: 2 }).allInnerTexts()
-    expect(headings).toEqual(['Clipso', ...sections])
+    expect(headings).toEqual([leadApp.name, ...sections])
   })
 
   test('shows every app in order, with its status and a link to its page', async ({ page }) => {
@@ -66,10 +70,10 @@ test.describe('the home page', () => {
 
   test('opens an app from anywhere on its card', async ({ page }) => {
     await page.goto('/')
-    const quickroute = card(page, apps[1])
-    await quickroute.scrollIntoViewIfNeeded()
-    await quickroute.click({ position: { x: 40, y: 40 } })
-    await expect(page).toHaveURL('/apps/quickroute')
+    const other = card(page, otherApp)
+    await other.scrollIntoViewIfNeeded()
+    await other.click({ position: { x: 40, y: 40 } })
+    await expect(page).toHaveURL(appPath(otherApp))
   })
 
   for (const width of [320, 1280]) {
@@ -79,10 +83,12 @@ test.describe('the home page', () => {
       await page.setViewportSize({ width, height: 900 })
       await page.goto('/')
       for (const app of apps) {
+        // A card without a wide picture of its own shows the app's first picture.
+        const expected = (app.card ?? app.images[0])?.caption
         const caption = card(page, app).getByText('Sample data')
-        await expect(caption).toHaveCount(app.card?.caption ? 1 : 0)
-        if (!app.card?.caption) continue
-        await expect(caption).toHaveText(app.card.caption)
+        await expect(caption).toHaveCount(expected ? 1 : 0)
+        if (!expected) continue
+        await expect(caption).toHaveText(expected)
         // Measured in one go, so a card still sliding in can't come between the two.
         const gap = await caption.evaluate((label) => {
           const frame = label.closest('[data-picture]')!.querySelector('img')!.parentElement!
@@ -98,7 +104,7 @@ test.describe('the home page', () => {
     await page.goto('/')
     for (const app of apps) {
       const shown = await card(page, app).locator('[data-chip]').allInnerTexts()
-      expect(shown).toEqual(app.technologies?.slice(0, 3))
+      expect(shown).toEqual(app.technologies?.slice(0, 3) ?? [])
     }
   })
 
@@ -306,7 +312,8 @@ test.describe('app pictures that share a row', () => {
 test('headings on black have the purple rule, and those on gray the emerald one', async ({
   page,
 }) => {
-  for (const path of ['/', '/apps/quickroute', '/contact', '/privacy', ...storyPaths]) {
+  const signUp = notifyApp ? [appPath(notifyApp)] : []
+  for (const path of ['/', ...signUp, '/contact', '/privacy', ...storyPaths]) {
     await page.goto(path)
     const accents = await page
       .locator('[data-accent]')
@@ -397,7 +404,7 @@ test.describe('blocks that slide in', () => {
 
 test('keyboard focus outlines the whole card', async ({ page }) => {
   await page.goto('/')
-  const link = page.getByRole('link', { name: 'QuickRoute', exact: true })
+  const link = page.getByRole('link', { name: otherApp.name, exact: true })
   await link.focus()
   await page.keyboard.press('Shift+Tab')
   await page.keyboard.press('Tab')
@@ -406,13 +413,13 @@ test('keyboard focus outlines the whole card', async ({ page }) => {
     const cover = getComputedStyle(element, '::after')
     return [cover.outlineStyle, cover.outlineWidth, parseFloat(cover.width)]
   })
-  const { width } = (await card(page, apps[1]).boundingBox())!
+  const { width } = (await card(page, otherApp).boundingBox())!
   expect(outline.slice(0, 2)).toEqual(['solid', '3px'])
   expect(Math.abs((outline[2] as number) - width)).toBeLessThan(3)
 })
 
 test.describe('a card under the cursor', () => {
-  const settle = async (page: Page, app = apps[1]) => {
+  const settle = async (page: Page, app = otherApp) => {
     await page.goto('/')
     const target = card(page, app)
     await target.scrollIntoViewIfNeeded()
@@ -421,15 +428,15 @@ test.describe('a card under the cursor', () => {
     return target
   }
   const lift = async (page: Page) => {
-    const quickroute = await settle(page)
-    const top = async () => (await quickroute.boundingBox())!.y
+    const target = await settle(page)
+    const top = async () => (await target.boundingBox())!.y
     const before = await top()
-    await quickroute.hover()
+    await target.hover()
     await page.waitForTimeout(800)
     return before - (await top())
   }
 
-  for (const app of [apps[0], apps[1]]) {
+  for (const app of new Set([leadApp, otherApp])) {
     test(`${app.name} stays up, and opens, with the cursor on its bottom edge`, async ({
       page,
     }) => {

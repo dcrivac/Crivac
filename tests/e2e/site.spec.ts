@@ -23,6 +23,8 @@ const addresses = [
 ]
 // Kept as it is, outside the shared layout, because the app stores link to it.
 const storePolicy = '/quickroute/privacy'
+const updateAddresses =
+  'If you added or removed a page on purpose, make `addresses` at the top of tests/e2e/site.spec.ts match'
 const shared = addresses.filter((address) => address !== storePolicy)
 
 const builtFile = (address: string) =>
@@ -71,7 +73,9 @@ test.describe('the sitemap', () => {
     expect(response.headers()['content-type']).toContain('xml')
     const xml = await response.text()
     const listed = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1])
-    expect(listed.sort()).toEqual(addresses.map((address) => `${site}${address}`).sort())
+    expect(listed.sort(), updateAddresses).toEqual(
+      addresses.map((address) => `${site}${address}`).sort()
+    )
     expect(xml).not.toMatch(/lastmod|changefreq|priority/)
   })
 
@@ -79,7 +83,7 @@ test.describe('the sitemap', () => {
     const built = readdirSync(dist, { recursive: true, encoding: 'utf8' }).filter((file) =>
       file.endsWith('.html')
     )
-    expect(built.map((file) => join(dist, file)).sort()).toEqual(
+    expect(built.map((file) => join(dist, file)).sort(), updateAddresses).toEqual(
       [...addresses.map(builtFile), join(dist, '404.html')].sort()
     )
   })

@@ -6,13 +6,12 @@ const bySlug = (slug: string) => apps.find((app) => app.slug === slug)!
 const pictures = (app: StudioApp) => [...app.images, ...(app.card ? [app.card] : [])]
 
 test('apps are listed in order', () => {
-  expect(apps.map((app) => app.slug)).toEqual([
-    'clipso',
-    'quickroute',
-    'blackjack',
-    'yard-picker-pro',
-    'pdftoexcel-pro',
-  ])
+  const message =
+    'If you added, removed or moved an app on purpose, make the list in tests/unit/apps.test.ts match src/data/apps.ts'
+  expect(
+    apps.map((app) => app.slug),
+    message
+  ).toEqual(['clipso', 'quickroute', 'blackjack', 'yard-picker-pro', 'pdftoexcel-pro'])
 })
 
 test('the one lead app is Shipped', () => {
@@ -84,9 +83,37 @@ test.each(apps)('$slug has 3 or 4 points', (app) => {
   expect([3, 4]).toContain(app.points.length)
 })
 
+const notFreePlay = /sweep|redeem|redemption|cash|coin|prize|store/i
+// A store's own address says "store", and no visitor reads it on the button.
+const storeAddress = /^https:\/\/(play\.google\.com\/store\/|apps\.apple\.com\/)/
+const readByVisitors = (app: StudioApp) =>
+  JSON.stringify(app, (key, value) =>
+    key === 'href' && storeAddress.test(value) ? undefined : value
+  )
+const withButton = (label: string, href: string): StudioApp => ({
+  ...bySlug('blackjack'),
+  action: { kind: 'link', label, href },
+})
+
 test('blackjack is described as free play only', () => {
-  expect(JSON.stringify(bySlug('blackjack'))).not.toMatch(
-    /sweep|redeem|redemption|cash|coin|prize|store/i
+  expect(readByVisitors(bySlug('blackjack'))).not.toMatch(notFreePlay)
+})
+
+test.each([
+  'https://play.google.com/store/apps/details?id=com.example.velvet21',
+  'https://apps.apple.com/us/app/velvet-21/id1234567890',
+])('the free play check allows the button to go to %s', (href) => {
+  expect(readByVisitors(withButton('Get Velvet 21', href))).not.toMatch(notFreePlay)
+})
+
+test('the free play check still reads the button and other addresses', () => {
+  const play = 'https://play.google.com/store/apps/details?id=com.example.velvet21'
+  expect(readByVisitors(withButton('Open the Store', play))).toMatch(notFreePlay)
+  expect(readByVisitors(withButton('Get Velvet 21', 'https://example.com/store'))).toMatch(
+    notFreePlay
+  )
+  expect(readByVisitors({ ...bySlug('blackjack'), tagline: 'Visit the store.' })).toMatch(
+    notFreePlay
   )
 })
 
