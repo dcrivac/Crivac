@@ -227,7 +227,7 @@ const sendContact = (p) =>
   })
 const scrollDown = (p) => p.evaluate(() => scrollTo({ top: 400, behavior: 'instant' }))
 
-const pictures = 'Card pictures on phones and tablets'
+const pictures = 'Card picture sizes and crops'
 const levels = 'Smaller headings on small cards'
 const titles = 'Section titles in even lines'
 const iconStyles = 'Icon links in glass only'

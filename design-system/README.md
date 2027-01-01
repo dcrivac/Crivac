@@ -48,8 +48,9 @@ made up on your computer, so nothing is sent. It also tests the nav menu, the no
 that components follow their tokens, and that form fields work with a form library.
 
 It reads the page, not pictures, so look at `shots/` too. It leaves out the base primitives on their own,
-the parts and variants the site does not use now, the previews' own layout, the pressed state, the
-hero's particles, and the total height of cards and app page headers, whose contents it compares one by one. A line that starts with `FAIL` names what differs. To check one part, name it:
+the parts and variants the site does not use now, the previews' own layout, the pressed state and the
+hero's particles. For cards and app page headers it compares the contents one by one, not the total height.
+A line that starts with `FAIL` names what differs. To check one part, name it:
 `node scripts/check.mjs ProjectCard`.
 
 On your own computer, run `npx playwright install chromium` once. Claude Code on the web already has
