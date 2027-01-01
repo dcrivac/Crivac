@@ -57,7 +57,8 @@ Then:
    `privacyUrl` and `sourceUrl` if the app has none. Give 3 or 4 `points` and 1 to 3 `technologies`.
 3. Put WebP pictures in `public/projects/<slug>/`, each with its real `width` and `height`, an `alt`
    and a short `name` of its own. `card` is the wide picture on the home page (at least 1.9 times as
-   wide as tall, such as 1200x600).
+   wide as tall, such as 1200x600). If the pictures have captions, always give `card`, with its caption:
+   without it a test fails.
 4. Add the `slug`, in the same position, to the order list in `tests/unit/apps.test.ts`, and `/apps/<slug>` to `addresses` in
    `tests/e2e/site.spec.ts`.
 5. Run `npm run share-images`, then the tests. Commit the new pictures with the change.
@@ -106,8 +107,8 @@ Pull requests build and run the tests, so a broken build shows up before merge.
 - `src/pages/404.astro` is the not-found page (`not_found_handling: "404-page"` in `wrangler.jsonc`).
 - `public/_redirects` sends the old `/yp2.html` to Yard Picker Pro's own domain.
 - `public/robots.txt` and the sitemap are for Google. `src/pages/sitemap.xml.ts` builds the sitemap:
-  app pages come from `apps` by themselves. Add any other new page to `paths` there, only if it
-  returns 200.
+  app pages come from `apps` by themselves. Add any other new page to `paths` there, and to
+  `addresses` in `tests/e2e/site.spec.ts`, only if it returns 200.
 - `public/share/` holds the pictures shown when a page is shared. After changing the studio name or
   tagline, or an app's name, tagline, caption or card picture, run `npm run share-images` and commit
   `public/share/` and `scripts/share-images.json`; a unit test fails until you do, which also stops a
