@@ -15,7 +15,7 @@ for (const [path, status, location] of cases) {
   test(`GET ${path} returns ${status}`, async ({ request }) => {
     const response = await request.get(path, { maxRedirects: 0 })
     expect(response.status()).toBe(status)
-    if (location) expect(response.headers()['location'].endsWith(location)).toBe(true)
+    if (location) expect(response.headers()['location']).toBe(location)
   })
 }
 

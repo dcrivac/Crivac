@@ -1,0 +1,43 @@
+---
+import { buttonVariants } from '@/components/ui/button'
+import { cn } from '@/components/ui/utils'
+
+interface Props {
+  href: string
+  variant: 'gradient' | 'solid' | 'outline'
+}
+
+const { href, variant } = Astro.props
+
+const styles = {
+  gradient:
+    'group relative overflow-hidden rounded-lg bg-gradient-to-r from-emerald-500 to-emerald-600 px-8 py-3 text-black shadow-lg shadow-emerald-500/50 duration-300 focus-visible:ring-white',
+  solid: 'bg-emerald-500 py-3 text-black hover:bg-emerald-400 focus-visible:ring-white',
+  outline:
+    'px-8 py-3 text-emerald-400 hover:text-emerald-400 dark:border-emerald-500/50 dark:hover:bg-emerald-500/10',
+}
+---
+
+<a
+  href={href}
+  data-variant={variant}
+  class={cn(
+    buttonVariants({ variant: variant === 'outline' ? 'outline' : 'default' }),
+    'motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.98]',
+    styles[variant]
+  )}
+>
+  {variant === 'gradient' ? (
+    <>
+      <span class="relative z-10">
+        <slot />
+      </span>
+      <span
+        aria-hidden="true"
+        class="absolute inset-0 -translate-x-full bg-gradient-to-r from-emerald-400 to-emerald-500 transition-transform duration-300 group-hover:translate-x-0 motion-reduce:transition-none"
+      />
+    </>
+  ) : (
+    <slot />
+  )}
+</a>

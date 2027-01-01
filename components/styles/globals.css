@@ -133,6 +133,17 @@
   --text-7xl: 4.5rem;
   --text-8xl: 6rem;
   --text-9xl: 8rem;
+  --animate-shimmer: shimmer 3s ease infinite;
+
+  @keyframes shimmer {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
 }
 
 @layer base {
@@ -203,6 +214,20 @@
 html {
   font-size: var(--font-size);
   scroll-behavior: smooth;
+}
+
+/* Blocks that slide in once. The script in Page.astro sets data-shown. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .js [data-reveal] {
+    transition:
+      opacity 0.8s ease,
+      translate 0.8s ease;
+  }
+
+  .js [data-reveal]:not([data-shown]) {
+    opacity: 0;
+    translate: 0 30px;
+  }
 }
 
 /* Performance optimizations */

@@ -1,0 +1,11 @@
+---
+interface Props {
+  delay?: number
+}
+
+const { delay } = Astro.props
+---
+
+<div data-reveal style={delay ? { transitionDelay: `${delay}s` } : undefined}>
+  <slot />
+</div>

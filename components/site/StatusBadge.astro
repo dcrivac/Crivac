@@ -1,0 +1,19 @@
+---
+import type { AppStatus } from '@/src/data/apps'
+
+interface Props {
+  status: AppStatus
+}
+
+const { status } = Astro.props
+
+const styles: Record<AppStatus, string> = {
+  Shipped: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300',
+  Beta: 'border-purple-400/40 bg-purple-400/15 text-purple-300',
+  'In development': 'border-blue-400/40 bg-blue-400/15 text-blue-300',
+}
+---
+
+<span class:list={['rounded-full border px-2.5 py-0.5 text-xs whitespace-nowrap', styles[status]]}>
+  {status}
+</span>

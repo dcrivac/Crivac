@@ -1,9 +1,18 @@
 ---
+import ButtonLink from '@/components/site/ButtonLink.astro'
+import { Hero } from '@/components/site/Hero'
 import Page from '@/src/layouts/Page.astro'
+
+const name = 'Crivac Creations'
+const tagline = 'Apps and games, made with care and Claude.'
 ---
 
-<Page title="Crivac Creations" description="Apps and games, made with care and Claude." path="/">
-  <main class="grid min-h-screen place-items-center p-6 text-center">
-    <h1 class="text-4xl font-normal text-white">Crivac Creations</h1>
+<Page title={name} description={tagline} path="/">
+  <main>
+    <Hero client:load {name} {tagline}>
+      <ButtonLink href="https://clipso.app/" variant="gradient">
+        Get Clipso
+      </ButtonLink>
+    </Hero>
   </main>
 </Page>
