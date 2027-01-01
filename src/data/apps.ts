@@ -1,6 +1,6 @@
 export type AppStatus = 'Shipped' | 'Beta' | 'In development'
 export type AppAction = { kind: 'link'; label: string; href: string } | { kind: 'notify' }
-export interface AppImage {
+export interface CardImage {
   src: string
   alt: string
   width: number
@@ -8,6 +8,10 @@ export interface AppImage {
   caption?: string
   /** The part to keep when a card crops the picture. The middle, if left out. */
   keep?: 'top' | 'top-left'
+}
+export interface AppImage extends CardImage {
+  /** A few words for the link to the full-size picture. */
+  name: string
 }
 export interface StudioApp {
   slug: string
@@ -26,7 +30,7 @@ export interface StudioApp {
   /** Pictures for the app's own page, the main one first. */
   images: AppImage[]
   /** A wide picture for the app's card, when images[0] is too tall to crop well. */
-  card?: AppImage
+  card?: CardImage
   claude: string
 }
 
@@ -37,10 +41,10 @@ export const apps: StudioApp[] = [
     status: 'Shipped',
     placement: 'lead',
     platforms: ['Mac'],
-    technologies: ['Swift', 'SwiftUI', 'Core Data', 'NaturalLanguage'],
+    technologies: ['Swift', 'SwiftUI', 'NaturalLanguage'],
     tagline: 'Finds what you copied by meaning, not just keywords.',
     points: [
-      'Smart search, part of Pro, finds a clip when you remember the idea but not the words.',
+      'Smart search, part of Pro, can find a clip when you remember the idea but not the words.',
       'Filter your clips by type, such as code, links or email, or add your own tags. Both are free.',
       'Press Command-Shift-V in any app to open your clipboard history.',
       'Your clipboard history stays on your Mac.',
@@ -52,12 +56,37 @@ export const apps: StudioApp[] = [
     sourceUrl: 'https://github.com/dcrivac/Clipso',
     images: [
       {
-        src: '/projects/clipso.webp',
-        alt: 'Clipso menu bar window with a search field, project tag filters and recent clips of code, a link and a note, each labeled with its source app',
-        width: 1200,
-        height: 600,
+        src: '/projects/clipso/history.webp',
+        name: 'clipboard history',
+        alt: 'Clipso clipboard history with code, text, email and link clips, each with its source app',
+        width: 800,
+        height: 1000,
+        caption: 'Sample data',
+      },
+      {
+        src: '/projects/clipso/smart-search.webp',
+        name: 'smart search',
+        alt: 'Clipso smart search for grocery shopping, finding a note about oat milk, lemons and bread',
+        width: 800,
+        height: 1000,
+        caption: 'Sample data, Pro feature',
+      },
+      {
+        src: '/projects/clipso/tag-filter.webp',
+        name: 'tag filter',
+        alt: 'Clipso showing only the three clips tagged Storefront',
+        width: 800,
+        height: 1000,
+        caption: 'Sample data',
       },
     ],
+    card: {
+      src: '/projects/clipso/card.webp',
+      alt: 'Clipso smart search finding a shopping note from the words grocery shopping',
+      width: 1200,
+      height: 600,
+      caption: 'Sample data, Pro feature',
+    },
     claude:
       'Claude helped me build smart search, move the license server to Cloudflare and fix a crash, gone since version 1.0.4, that came from closing a window.',
   },
@@ -81,6 +110,7 @@ export const apps: StudioApp[] = [
     images: [
       {
         src: '/projects/quickroute/optimized-route.webp',
+        name: 'optimized route',
         alt: 'QuickRoute screen titled Optimized Route, with the total time, distance and number of stops above a numbered list of San Diego landmarks',
         width: 640,
         height: 1391,
@@ -117,6 +147,7 @@ export const apps: StudioApp[] = [
     images: [
       {
         src: '/projects/blackjack/explanation.webp',
+        name: 'practice hand',
         alt: 'Velvet 21 practice hand, a soft 18 against a dealer 9. The player chose Stand, and the trainer explains why the book play is Hit',
         width: 1600,
         height: 837,
@@ -124,6 +155,7 @@ export const apps: StudioApp[] = [
       },
       {
         src: '/projects/blackjack/strategy-chart.webp',
+        name: 'strategy chart',
         alt: 'Color-coded basic strategy chart for hard totals, soft totals and pairs, with the square for the last hand outlined',
         width: 1000,
         height: 1070,
@@ -154,26 +186,27 @@ export const apps: StudioApp[] = [
     images: [
       {
         src: '/projects/yard-picker-pro/pull-list-ranked.webp',
+        name: 'ranked pull list',
         alt: 'Yard Picker Pro pull list with three cars ranked by estimated profit and a fourth marked not worth pulling',
         width: 1000,
-        height: 1036,
+        height: 1033,
         caption: 'Sample data',
       },
       {
         src: '/projects/yard-picker-pro/pull-list-profit.webp',
+        name: 'profit math',
         alt: 'Profit math for a Toyota Tacoma tailgate: the eBay price minus the yard price, labor, eBay fees and shipping',
         width: 1000,
-        height: 1007,
+        height: 1033,
         caption: 'Sample data',
       },
     ],
     card: {
       src: '/projects/yard-picker-pro/card.webp',
-      alt: 'Three cars in Yard Picker Pro ranked by estimated profit, from $292 down to $72',
+      alt: 'The top two cars in a Yard Picker Pro pull list, a Toyota Tacoma at $292 and a BMW 535i at $260 in estimated profit',
       width: 1200,
       height: 600,
       caption: 'Sample data',
-      keep: 'top-left',
     },
     claude:
       'Claude helped me move the app to Cloudflare Workers, and it also suggests the parts and reads the VIN photos inside the app.',
@@ -185,10 +218,10 @@ export const apps: StudioApp[] = [
     placement: 'compact',
     platforms: ['Mac'],
     technologies: ['Swift', 'SwiftUI', 'Vision'],
-    tagline: 'Turns tables in PDFs, even scans, into clean Excel files.',
+    tagline: 'Turns tables in PDFs, even scans, into Excel files.',
     points: [
       'Scanned pages work the same way as digital PDFs.',
-      'Blank cells stay blank, so the values beside them stay in the right column.',
+      'Excel files get number formats to match each column.',
       'Tilted scans are straightened before the table is read.',
       'Save as an Excel workbook or a CSV file.',
     ],
@@ -197,12 +230,21 @@ export const apps: StudioApp[] = [
     sourceUrl: 'https://github.com/dcrivac/PDFtoExcel-SPM',
     images: [
       {
-        src: '/projects/pdftoexcel-pro.webp',
-        alt: 'PDFtoExcel Pro Mac window showing one converted sample PDF with its page and table counts',
-        width: 1200,
-        height: 600,
+        src: '/projects/pdftoexcel-pro/main-window.webp',
+        name: 'main window',
+        alt: 'PDFtoExcel Pro window listing one converted PDF with its page and table counts',
+        width: 1700,
+        height: 1108,
+        caption: 'Sample data',
       },
     ],
+    card: {
+      src: '/projects/pdftoexcel-pro/card.webp',
+      alt: 'PDFtoExcel Pro showing one converted file, one page and one table',
+      width: 1200,
+      height: 600,
+      caption: 'Sample data',
+    },
     claude:
       'Claude helped me rework how the app finds tables, straighten tilted scans and write the tests that check both.',
   },

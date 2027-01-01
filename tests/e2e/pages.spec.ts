@@ -71,21 +71,62 @@ test.describe('the home page', () => {
     await expect(page).toHaveURL('/apps/quickroute')
   })
 
-  test('says in the picture that sample data is sample data', async ({ page }) => {
+  test('says under the picture that sample data is sample data', async ({ page }) => {
     await page.goto('/')
     for (const app of apps) {
-      const caption = card(page, app).getByText('Sample data', { exact: true })
+      const caption = card(page, app).getByText('Sample data')
       await expect(caption).toHaveCount(app.card?.caption ? 1 : 0)
+      if (app.card?.caption) await expect(caption).toHaveText(app.card.caption)
     }
   })
 
-  test('lists at most three technologies on a compact card', async ({ page }) => {
+  test('lists at most three technologies on a card', async ({ page }) => {
     await page.goto('/')
-    for (const app of apps.filter(({ placement }) => placement === 'compact')) {
+    for (const app of apps) {
       const shown = await card(page, app).locator('[data-chip]').allInnerTexts()
       expect(shown).toEqual(app.technologies?.slice(0, 3))
     }
   })
+
+  test('dims card pictures a little, and not at all under the cursor', async ({ page }) => {
+    await page.goto('/')
+    for (const app of apps) {
+      const scrim = card(page, app).locator('[data-scrim]')
+      const alpha = () =>
+        scrim.evaluate((element) => {
+          const context = document.createElement('canvas').getContext('2d')!
+          context.fillStyle = getComputedStyle(element).backgroundColor
+          context.fillRect(0, 0, 1, 1)
+          return context.getImageData(0, 0, 1, 1).data[3] / 255
+        })
+      await page.mouse.move(0, 0)
+      await expect.poll(alpha, app.name).toBeCloseTo(0.1, 1)
+      expect(await alpha(), app.name).toBeGreaterThan(0.05)
+      await card(page, app).hover()
+      await expect.poll(alpha, app.name).toBe(0)
+    }
+  })
+
+  // 767 to 1024 covers both sides of each width where the cards change columns.
+  for (const width of [320, 600, 640, 767, 768, 1023, 1024, 1280]) {
+    test(`shows the full width of card pictures at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/')
+      for (const app of apps) {
+        const [shown, full] = await card(page, app)
+          .locator('img')
+          .evaluate((image: HTMLImageElement) => [
+            image.clientWidth / image.clientHeight,
+            Number(image.getAttribute('width')) / Number(image.getAttribute('height')),
+          ])
+        expect(shown, app.name).toBeGreaterThan(full - 0.05)
+        // Only the featured cards, once side by side, cut a little off the height.
+        if (app.placement !== 'featured' || width < 1024) {
+          expect(shown, app.name).toBeLessThan(full + 0.15)
+        }
+      }
+    })
+  }
 
   test('links to GitHub, email, the apps and How I Build', async ({ page }) => {
     await page.goto('/')
@@ -175,6 +216,28 @@ for (const app of apps) {
       await expect(page.locator('main figure')).toHaveCount(app.images.length)
       const captions = app.images.flatMap(({ caption }) => caption ?? [])
       await expect(page.locator('main figcaption')).toHaveText(captions)
+    })
+
+    test('opens each picture at its full size', async ({ page, request }) => {
+      await page.goto(appPath(app))
+      for (const image of app.images) {
+        const link = page.getByRole('link', { name: `View Full Size: ${image.name}`, exact: true })
+        await expect(link).toHaveText('View Full Size')
+        await expect(link).toHaveAttribute('href', image.src)
+        expect((await request.get(image.src)).headers()['content-type']).toBe('image/webp')
+      }
+      const first = page.locator('main figure').first()
+      const link = first.getByRole('link')
+      await link.focus()
+      await page.keyboard.press('Shift+Tab')
+      await page.keyboard.press('Tab')
+      await expect(link).toBeFocused()
+      const [style, width, height] = await link.evaluate((element) => {
+        const cover = getComputedStyle(element, '::after')
+        return [cover.outlineStyle, cover.outlineWidth, parseFloat(cover.height)]
+      })
+      expect([style, width]).toEqual(['solid', '3px'])
+      expect(height).toBeCloseTo((await first.boundingBox())!.height, 0)
     })
   })
 }
@@ -288,18 +351,40 @@ test('keyboard focus outlines the whole card', async ({ page }) => {
 })
 
 test.describe('a card under the cursor', () => {
-  const lift = async (page: Page) => {
+  const settle = async (page: Page) => {
     await page.goto('/')
     const quickroute = card(page, apps[1])
     await quickroute.scrollIntoViewIfNeeded()
     await expect.poll(async () => new Set(await opacities(page)).has('1')).toBe(true)
     await page.waitForTimeout(1200)
+    return quickroute
+  }
+  const lift = async (page: Page) => {
+    const quickroute = await settle(page)
     const top = async () => (await quickroute.boundingBox())!.y
     const before = await top()
     await quickroute.hover()
     await page.waitForTimeout(800)
     return before - (await top())
   }
+
+  test('stays up, and opens, with the cursor on its bottom edge', async ({ page }) => {
+    const quickroute = await settle(page)
+    const { x, y, width, height } = (await quickroute.boundingBox())!
+    await page.mouse.move(x + width / 2, y + height - 3)
+    await page.waitForTimeout(800)
+    const tops = await quickroute.evaluate(async (element) => {
+      const seen: number[] = []
+      for (let frame = 0; frame < 60; frame++) {
+        await new Promise(requestAnimationFrame)
+        seen.push(element.getBoundingClientRect().top)
+      }
+      return seen
+    })
+    for (const top of tops) expect(top).toBeCloseTo(y - 8, 0)
+    await page.mouse.click(x + width / 2, y + height - 3)
+    await expect(page).toHaveURL('/apps/quickroute')
+  })
 
   test('lifts', async ({ page }) => {
     expect(await lift(page)).toBeCloseTo(8, 0)
@@ -339,19 +424,6 @@ test.describe('on a 320px phone', () => {
       expect(overflow).toBe(0)
     })
   }
-
-  test('small cards show the full width of their pictures', async ({ page }) => {
-    await page.goto('/')
-    for (const app of apps.filter(({ placement }) => placement !== 'lead')) {
-      const [shown, full] = await card(page, app)
-        .locator('img')
-        .evaluate((image: HTMLImageElement) => [
-          image.clientWidth / image.clientHeight,
-          Number(image.getAttribute('width')) / Number(image.getAttribute('height')),
-        ])
-      expect(shown, app.name).toBeGreaterThan(full - 0.05)
-    }
-  })
 
   test('the scroll arrow stays clear of the hero buttons', async ({ page }) => {
     await page.goto('/')

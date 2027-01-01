@@ -37,9 +37,36 @@ test.each(apps)('$slug has a wide picture for its card', (app) => {
   expect(width / height).toBeGreaterThanOrEqual(1.9)
 })
 
-test.each(['quickroute', 'yard-picker-pro'])('%s pictures are marked as sample data', (slug) => {
-  expect(bySlug(slug).card).toBeDefined()
-  for (const image of pictures(bySlug(slug))) expect(image.caption, image.src).toBe('Sample data')
+test.each(['clipso', 'quickroute', 'yard-picker-pro', 'pdftoexcel-pro'])(
+  '%s pictures are marked as sample data',
+  (slug) => {
+    expect(bySlug(slug).card).toBeDefined()
+    for (const image of pictures(bySlug(slug))) {
+      expect(image.caption, image.src).toMatch(/^Sample data/)
+    }
+  }
+)
+
+test('Clipso pictures of smart search say it is a Pro feature', () => {
+  const pro = pictures(bySlug('clipso')).filter((image) => image.caption?.includes('Pro feature'))
+  expect(pro.map((image) => image.src)).toEqual([
+    '/projects/clipso/smart-search.webp',
+    '/projects/clipso/card.webp',
+  ])
+})
+
+test.each(apps)('$slug pictures have short names of their own', (app) => {
+  const names = app.images.map((image) => image.name)
+  expect(new Set(names).size).toBe(names.length)
+  for (const name of names) expect(name).toMatch(/^.{3,30}$/)
+})
+
+test.each(apps)('$slug names at most three technologies', (app) => {
+  expect(app.technologies?.length ?? 0).toBeLessThanOrEqual(3)
+})
+
+test('PDFtoExcel Pro does not promise a clean table', () => {
+  expect(JSON.stringify(bySlug('pdftoexcel-pro'))).not.toMatch(/blank cells|clean/i)
 })
 
 test('blackjack shows an explanation, then the chart', () => {

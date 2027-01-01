@@ -15,7 +15,7 @@ export const getStaticPaths = () =>
 
 const { app } = Astro.props
 
-// Wide pictures get a full row. Two narrower ones share a row, and one alone sits beside the points.
+// Wide pictures get a full row. Narrower ones share a row, and one alone sits beside the points.
 const isWide = ({ width, height }: AppImage) => width / height > 1.5
 const wide = app.images.filter(isWide)
 const narrow = app.images.filter((image) => !isWide(image))
@@ -46,7 +46,12 @@ const blockTitle = 'mb-6 text-2xl font-normal text-white'
           <AppPicture image={image} eager={image === app.images[0]} />
         ))}
         {!beside && narrow.length > 0 && (
-          <div class="grid gap-8 md:grid-cols-2">
+          <div
+            class:list={[
+              'mx-auto grid max-w-sm gap-8 md:max-w-none',
+              narrow.length > 2 ? 'md:grid-cols-3' : 'md:grid-cols-2',
+            ]}
+          >
             {narrow.map((image) => (
               <AppPicture image={image} eager={image === app.images[0]} />
             ))}

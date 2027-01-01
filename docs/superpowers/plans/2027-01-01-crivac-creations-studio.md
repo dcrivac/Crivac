@@ -227,7 +227,7 @@ export const apps: StudioApp[]
 | QuickRoute | In development | featured | iPhone, Android | Puts a driver's delivery stops in the fastest order. |
 | Velvet 21 (slug `blackjack`) | In development | featured | (empty) | Free-play blackjack that teaches you the right move, and why. |
 | Yard Picker Pro | Beta | compact | Web | Tells junkyard pickers which cars and parts are worth pulling. |
-| PDFtoExcel Pro | In development | compact | Mac | Turns tables in PDFs, even scans, into clean Excel files. |
+| PDFtoExcel Pro | In development | compact | Mac | Turns tables in PDFs, even scans, into Excel files. |
 
 | App | Action | Price | Privacy | Source |
 |---|---|---|---|---|
