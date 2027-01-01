@@ -60,6 +60,8 @@ Pull requests only build, so a broken build shows up before merge.
   sitemap lists only `https://crivac.com/`. Add a URL there only for a real page that returns 200.
 - The workflow needs one GitHub Actions secret: `CLOUDFLARE_API_TOKEN` (Edit Cloudflare
   Workers template, scoped to this account and the crivac.com zone).
+- The contact form sends through Web3Forms with the public key `VITE_WEB3FORMS_KEY`, set in the workflow's
+  build step. A build without it ships a form that always fails to send.
 - The site moved off SiteGround in Nov 2026. The old `SSH_*` / `REMOTE_PATH` secrets are unused.
 
 ## Design system
