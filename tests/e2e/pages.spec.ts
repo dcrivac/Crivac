@@ -340,6 +340,19 @@ test.describe('on a 320px phone', () => {
     })
   }
 
+  test('small cards show the full width of their pictures', async ({ page }) => {
+    await page.goto('/')
+    for (const app of apps.filter(({ placement }) => placement !== 'lead')) {
+      const [shown, full] = await card(page, app)
+        .locator('img')
+        .evaluate((image: HTMLImageElement) => [
+          image.clientWidth / image.clientHeight,
+          Number(image.getAttribute('width')) / Number(image.getAttribute('height')),
+        ])
+      expect(shown, app.name).toBeGreaterThan(full - 0.05)
+    }
+  })
+
   test('the scroll arrow stays clear of the hero buttons', async ({ page }) => {
     await page.goto('/')
     const arrow = (await page.locator('a[href="#apps"]').boundingBox())!
