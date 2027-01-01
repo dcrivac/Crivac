@@ -48,3 +48,7 @@ test('blackjack is described as free play only', () => {
 test.each(apps)('$slug is not called open source', (app) => {
   expect(JSON.stringify(app)).not.toMatch(/open source/i)
 })
+
+test.each(apps)('$slug tagline does not promise the fastest anything', (app) => {
+  expect(app.tagline).not.toMatch(/fastest/i)
+})
