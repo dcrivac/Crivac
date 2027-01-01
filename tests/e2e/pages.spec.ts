@@ -49,9 +49,27 @@ test.describe('the home page', () => {
   test('has the studio name and its sections in order', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Crivac Creations')
-    const sections = ['In the Works', 'More from the Studio', 'How I Build']
+    // A section for a kind of app is there only while there is such an app.
+    const has = (placement: StudioApp['placement']) =>
+      apps.some((app) => app.placement === placement)
+    const sections = [
+      ...(has('featured') ? ['In the Works'] : []),
+      ...(has('compact') ? ['More from the Studio'] : []),
+      'How I Build',
+    ]
     const headings = await page.getByRole('main').getByRole('heading', { level: 2 }).allInnerTexts()
     expect(headings).toEqual([leadApp.name, ...sections])
+  })
+
+  test('takes turns with gray and black grounds under the hero', async ({ page }) => {
+    await page.goto('/')
+    const gray = await page
+      .locator('main > section')
+      .evaluateAll((sections) =>
+        sections.map((section) => section.classList.contains('bg-gray-900'))
+      )
+    expect(gray.length).toBeGreaterThan(1)
+    expect(gray).toEqual(gray.map((_, index) => index % 2 === 0))
   })
 
   test('shows every app in order, with its status and a link to its page', async ({ page }) => {

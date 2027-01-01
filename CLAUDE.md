@@ -49,12 +49,14 @@ then say what else to update.
 1. In `src/data/apps.ts`, copy an entry and paste it after the others with the same `placement`,
    `featured` or `compact`. (Only one app is `lead`.)
 2. Give it a new `slug`, which makes the page `/apps/<slug>`, and change every field. Delete any the
-   app doesn't have, such as `price` or `sourceUrl`. Give 3 or 4 `points`.
+   app doesn't have, such as `price` or `sourceUrl`. Give 3 or 4 `points` and
+   at most 3 `technologies`.
 3. Put its pictures, as WebP files, in `public/projects/<slug>/`, and give each its real `width` and
    `height`. The home page shows `card`, or else the first of `images`: make that one twice as wide as
    tall, such as 1200x600.
 4. Run `npm run share-images`, then the tests. Two of them keep their own list of apps and pages, and
-   their messages say what to add. Commit the new share pictures too.
+   their messages say what to add. Commit `public/share/` and
+   `scripts/share-images.json` too.
 
 ### Rules for the words
 - Claim only what the app does today. Caption pictures with invented content "Sample data".
@@ -106,6 +108,7 @@ Pull requests build and run the tests, so a broken build shows up before merge.
   tagline, or an app's name, tagline, caption or card picture, run `npm run share-images` and commit
   `public/share/` and `scripts/share-images.json`; a unit test fails until you do, which also stops a
   deploy. Best on a Mac, so the font matches. It also works on Linux, with a slightly different font.
+  It remakes every picture, not just the one you changed.
   It needs Chromium once: `npx playwright install chromium`, or on Linux
   `npx playwright install --with-deps chromium`.
 - The workflow needs one GitHub Actions secret: `CLOUDFLARE_API_TOKEN` (Edit Cloudflare

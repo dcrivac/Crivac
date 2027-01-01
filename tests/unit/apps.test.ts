@@ -87,9 +87,7 @@ const notFreePlay = /sweep|redeem|redemption|cash|coin|prize|store/i
 // A store's own address says "store", and no visitor reads it on the button.
 const storeAddress = /^https:\/\/(play\.google\.com\/store\/|apps\.apple\.com\/)/
 const readByVisitors = (app: StudioApp) =>
-  JSON.stringify(app, (key, value) =>
-    key === 'href' && storeAddress.test(value) ? undefined : value
-  )
+  JSON.stringify(app, (key, value) => (key === 'href' ? value.replace(storeAddress, '') : value))
 const withButton = (label: string, href: string): StudioApp => ({
   ...bySlug('blackjack'),
   action: { kind: 'link', label, href },
@@ -109,6 +107,8 @@ test.each([
 test('the free play check still reads the button and other addresses', () => {
   const play = 'https://play.google.com/store/apps/details?id=com.example.velvet21'
   expect(readByVisitors(withButton('Open the Store', play))).toMatch(notFreePlay)
+  const redeem = 'https://play.google.com/store/redeem?code=COINS'
+  expect(readByVisitors(withButton('Get Velvet 21', redeem))).toMatch(notFreePlay)
   expect(readByVisitors(withButton('Get Velvet 21', 'https://example.com/store'))).toMatch(
     notFreePlay
   )

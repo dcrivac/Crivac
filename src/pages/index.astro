@@ -15,6 +15,15 @@ const lead =
 
 const placed = (placement: StudioApp['placement']) =>
   apps.filter((app) => app.placement === placement)
+const featured = placed('featured')
+const compact = placed('compact')
+
+// A section shows only when it has apps. The grounds take turns after the gray one at the top,
+// with a purple rule on black and an emerald one on gray.
+const below = [featured.length && 'featured', compact.length && 'compact', 'how'].filter(Boolean)
+const onGray = (section: string) => below.indexOf(section) % 2 === 1
+const ground = (section: string) => (onGray(section) ? 'bg-gray-900 py-20' : 'py-20')
+const accent = (section: string) => (onGray(section) ? 'emerald' : 'purple')
 
 const howIBuild = [
   'Claude works with me on every app, from new features to fixing crashes.',
@@ -45,40 +54,44 @@ const howIBuild = [
       </div>
     </section>
 
-    <section class="py-20">
-      <div class="mx-auto max-w-7xl px-6">
-        <Reveal>
-          <SectionHeading title="In the Works" accent="purple" />
-        </Reveal>
-        <div class="grid gap-8 lg:grid-cols-2">
-          {placed('featured').map((app, index) => (
-            <Reveal delay={index * 0.1}>
-              <AppCard app={app} variant="featured" />
-            </Reveal>
-          ))}
+    {featured.length > 0 && (
+      <section class={ground('featured')}>
+        <div class="mx-auto max-w-7xl px-6">
+          <Reveal>
+            <SectionHeading title="In the Works" accent={accent('featured')} />
+          </Reveal>
+          <div class="grid gap-8 lg:grid-cols-2">
+            {featured.map((app, index) => (
+              <Reveal delay={index * 0.1}>
+                <AppCard app={app} variant="featured" />
+              </Reveal>
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    )}
 
-    <section class="bg-gray-900 py-20">
-      <div class="mx-auto max-w-7xl px-6">
-        <Reveal>
-          <SectionHeading title="More from the Studio" />
-        </Reveal>
-        <div class="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
-          {placed('compact').map((app, index) => (
-            <Reveal delay={index * 0.1}>
-              <AppCard app={app} variant="compact" />
-            </Reveal>
-          ))}
+    {compact.length > 0 && (
+      <section class={ground('compact')}>
+        <div class="mx-auto max-w-7xl px-6">
+          <Reveal>
+            <SectionHeading title="More from the Studio" accent={accent('compact')} />
+          </Reveal>
+          <div class="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
+            {compact.map((app, index) => (
+              <Reveal delay={index * 0.1}>
+                <AppCard app={app} variant="compact" />
+              </Reveal>
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    )}
 
-    <section class="py-20">
+    <section class={ground('how')}>
       <div class="mx-auto max-w-7xl px-6 text-center">
         <Reveal>
-          <SectionHeading title="How I Build" accent="purple" />
+          <SectionHeading title="How I Build" accent={accent('how')} />
           <ul class="mx-auto mb-10 max-w-2xl space-y-4 text-lg text-balance text-gray-300">
             {howIBuild.map((line) => (
               <li>{line}</li>
