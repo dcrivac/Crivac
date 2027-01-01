@@ -251,7 +251,7 @@ test.describe('the notify form', () => {
   const button = (page: Page) => page.getByRole('button', { name: 'Notify Me' })
 
   test('says what to fix and sends nothing', async ({ page }) => {
-    await open(page, '/dev-notify')
+    await open(page, '/apps/quickroute')
     await button(page).click()
     await expectInvalid(page, 'Email', 'Please enter a valid email address')
     await expect(field(page, 'Email')).toBeFocused()
@@ -259,7 +259,7 @@ test.describe('the notify form', () => {
   })
 
   test('sends the trimmed address and the app name', async ({ page }) => {
-    await open(page, '/dev-notify')
+    await open(page, '/apps/quickroute')
     await field(page, 'Email').fill('  me@example.com ')
     await button(page).click()
     await expect(status(page)).toContainText("I'll email you when QuickRoute is ready.")
@@ -273,7 +273,7 @@ test.describe('the notify form', () => {
 
   test('keeps the address and gives mine when sending fails', async ({ page }) => {
     reply = (route) => route.abort('internetdisconnected')
-    await open(page, '/dev-notify')
+    await open(page, '/apps/quickroute')
     await field(page, 'Email').fill('me@example.com')
     await button(page).click()
     await expect(status(page)).toContainText('Your sign-up may not have gone through')
@@ -284,7 +284,7 @@ test.describe('the notify form', () => {
   test('unlocks and says so when no reply comes', async ({ page }) => {
     reply = () => new Promise(() => {})
     await controlTimeouts(page)
-    await open(page, '/dev-notify')
+    await open(page, '/apps/quickroute')
     await field(page, 'Email').fill('me@example.com')
     await sendButton(page).click()
     await waitOutTheReply(page)
@@ -298,7 +298,7 @@ test.describe('the notify form', () => {
 
   test('sends once on a double click', async ({ page }) => {
     const release = holdReply()
-    await open(page, '/dev-notify')
+    await open(page, '/apps/quickroute')
     await field(page, 'Email').fill('me@example.com')
     await sendButton(page).dblclick()
     await expect(sendButton(page)).toHaveText('Sending...')
@@ -309,7 +309,7 @@ test.describe('the notify form', () => {
   })
 })
 
-for (const path of ['/contact', '/dev-notify']) {
+for (const path of ['/contact', '/apps/quickroute']) {
   test(`${path} sends the hidden botcheck box only when something ticks it`, async ({ page }) => {
     await open(page, path)
     const botcheck = page.locator('input[name="botcheck"]')
@@ -332,7 +332,7 @@ test.describe('with JavaScript off', () => {
 
   for (const [path, subject, required] of [
     ['/contact', undefined, ['firstName', 'lastName', 'email', 'subject', 'message']],
-    ['/dev-notify', 'Notify me: QuickRoute', ['email']],
+    ['/apps/quickroute', 'Notify me: QuickRoute', ['email']],
   ] as const) {
     test(`${path} posts straight to Web3Forms`, async ({ page }) => {
       await page.goto(path)
@@ -379,7 +379,7 @@ test.describe('with JavaScript off', () => {
       },
     ],
     [
-      '/dev-notify',
+      '/apps/quickroute',
       { Email: 'me@example.com' },
       { subject: 'Notify me: QuickRoute', redirect, email: 'me@example.com' },
     ],
@@ -413,6 +413,14 @@ test.describe('the header', () => {
     await expect(visible).toHaveAttribute('aria-current', 'page')
     await expect(visible).toHaveText('Contact')
     expect(await marked(page).allTextContents()).toEqual(['Contact', 'Contact'])
+  })
+
+  test('marks Apps, and only Apps, on an app page', async ({ page }) => {
+    await page.goto('/apps/clipso')
+    const visible = marked(page).filter({ visible: true })
+    await expect(visible).toHaveCount(1)
+    await expect(visible).toHaveAttribute('aria-current', 'true')
+    expect(await marked(page).allTextContents()).toEqual(['Apps', 'Apps'])
   })
 
   test('marks no link on the home page', async ({ page }) => {
@@ -468,7 +476,7 @@ test('the message box is tall enough for a few lines', async ({ page }) => {
 })
 
 test('no page offers a phone number', async ({ request }) => {
-  for (const path of ['/', '/contact', '/privacy', '/dev-notify', '/no-such-page']) {
+  for (const path of ['/', '/contact', '/privacy', '/apps/quickroute', '/no-such-page']) {
     const html = await (await request.get(path)).text()
     expect(html.includes('tel:'), path).toBe(false)
   }
@@ -488,7 +496,7 @@ test.describe('on a 320px phone', () => {
     await expect(fallbackLink(page)).toBeInViewport()
   })
 
-  for (const path of ['/contact', '/privacy', '/dev-notify']) {
+  for (const path of ['/contact', '/privacy', '/apps/quickroute']) {
     test(`${path} does not scroll sideways`, async ({ page }) => {
       const response = await page.goto(path)
       expect(response?.status()).toBe(200)

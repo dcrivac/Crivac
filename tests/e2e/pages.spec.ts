@@ -1,0 +1,277 @@
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { apps, type StudioApp } from '../../src/data/apps'
+
+const appPath = (app: StudioApp) => `/apps/${app.slug}`
+const gradient = (page: Page) => page.locator('[data-variant="gradient"]')
+const card = (page: Page, app: StudioApp) =>
+  page.locator('[data-slot="card"]', { has: page.getByRole('link', { name: app.name }) })
+
+async function scrollThrough(page: Page) {
+  const blocks = page.locator('[data-reveal]')
+  for (const block of await blocks.all()) await block.scrollIntoViewIfNeeded()
+  await expect(page.locator('[data-reveal]:not([data-shown])')).toHaveCount(0)
+}
+
+const opacities = (page: Page) =>
+  page
+    .locator('[data-reveal]')
+    .evaluateAll((blocks) => blocks.map((block) => getComputedStyle(block).opacity))
+
+// Paints each ground, then the text, the way the browser does, and reads the pixels back.
+const contrast = (text: Locator) =>
+  text.evaluate((element) => {
+    const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!
+    const paint = (color: string) => {
+      context.fillStyle = color
+      context.fillRect(0, 0, 1, 1)
+      const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((value) => {
+        const channel = value / 255
+        return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    }
+    const grounds: string[] = []
+    for (let node: Element | null = element; node; node = node.parentElement) {
+      grounds.unshift(getComputedStyle(node).backgroundColor)
+    }
+    let ground = 0
+    for (const color of grounds) ground = paint(color)
+    const ink = paint(getComputedStyle(element).color)
+    return (Math.max(ground, ink) + 0.05) / (Math.min(ground, ink) + 0.05)
+  })
+
+test.describe('the home page', () => {
+  test('has the studio name and its sections in order', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Crivac Creations')
+    const sections = ['In the Works', 'More from the Studio', 'How I Build']
+    const headings = await page.getByRole('main').getByRole('heading', { level: 2 }).allInnerTexts()
+    expect(headings).toEqual(['Clipso', ...sections])
+  })
+
+  test('shows every app in order, with its status and a link to its page', async ({ page }) => {
+    await page.goto('/')
+    const cards = page.locator('#apps, #apps ~ section').locator('[data-slot="card"]')
+    await expect(cards).toHaveCount(apps.length)
+    for (const [index, app] of apps.entries()) {
+      const links = cards.nth(index).getByRole('link')
+      await expect(links).toHaveCount(1)
+      await expect(links).toHaveText(app.name)
+      await expect(links).toHaveAttribute('href', appPath(app))
+      await expect(cards.nth(index).getByText(app.status, { exact: true })).toBeVisible()
+      await expect(cards.nth(index).getByText(app.tagline, { exact: true })).toBeVisible()
+    }
+  })
+
+  test('opens an app from anywhere on its card', async ({ page }) => {
+    await page.goto('/')
+    const quickroute = card(page, apps[1])
+    await quickroute.scrollIntoViewIfNeeded()
+    await quickroute.click({ position: { x: 40, y: 40 } })
+    await expect(page).toHaveURL('/apps/quickroute')
+  })
+
+  test('says in the picture that sample data is sample data', async ({ page }) => {
+    await page.goto('/')
+    for (const app of apps) {
+      const caption = card(page, app).getByText('Sample data', { exact: true })
+      await expect(caption).toHaveCount(app.card?.caption ? 1 : 0)
+    }
+  })
+
+  test('lists at most three technologies on a compact card', async ({ page }) => {
+    await page.goto('/')
+    for (const app of apps.filter(({ placement }) => placement === 'compact')) {
+      const shown = await card(page, app).locator('[data-chip]').allInnerTexts()
+      expect(shown).toEqual(app.technologies?.slice(0, 3))
+    }
+  })
+
+  test('links to GitHub, email, the apps and How I Build', async ({ page }) => {
+    await page.goto('/')
+    const main = page.getByRole('main')
+    const link = (name: string) => main.getByRole('link', { name, exact: true })
+    await expect(link('GitHub')).toHaveAttribute('href', 'https://github.com/dcrivac')
+    await expect(link('Email')).toHaveAttribute('href', 'mailto:admin@crivac.com')
+    await expect(main.locator('a[href="/how-i-build"]')).toBeVisible()
+    await link('Scroll to the apps').click()
+    await expect(page).toHaveURL('/#apps')
+    await expect(page.locator('#apps')).toBeInViewport()
+  })
+
+  test('hides the scroll arrow on a very short screen', async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 480 })
+    await page.goto('/')
+    await expect(page.locator('a[href="#apps"]')).toBeHidden()
+  })
+})
+
+for (const app of apps) {
+  test.describe(appPath(app), () => {
+    test('introduces the app', async ({ page }) => {
+      const response = await page.goto(appPath(app))
+      expect(response?.status()).toBe(200)
+      await expect(page).toHaveTitle(`${app.name} | Crivac Creations`)
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(app.name)
+      const main = page.getByRole('main')
+      await expect(main.getByText(app.status, { exact: true })).toBeVisible()
+      await expect(main.getByText(app.tagline, { exact: true })).toBeVisible()
+      await expect(main.getByRole('link', { name: 'Apps', exact: true })).toHaveAttribute(
+        'href',
+        '/#apps'
+      )
+      for (const text of [...app.points, app.how, app.claude]) {
+        await expect(main.getByText(text, { exact: true })).toBeVisible()
+      }
+      await expect(main.locator('a[href="/how-i-build"]')).toBeVisible()
+    })
+
+    test('has one gradient button, for its main action', async ({ page }) => {
+      await page.goto(appPath(app))
+      await expect(gradient(page)).toHaveCount(1)
+      if (app.action.kind === 'link') {
+        await expect(gradient(page)).toHaveText(app.action.label)
+        await expect(gradient(page)).toHaveAttribute('href', app.action.href)
+        await expect(page.locator('form')).toHaveCount(0)
+      } else {
+        await expect(gradient(page)).toHaveText("Email Me When It's Ready")
+        await expect(gradient(page)).toHaveAttribute('href', '#notify')
+        await expect(page.locator('#notify form')).toHaveCount(1)
+      }
+    })
+
+    test('lists only the details it has', async ({ page }) => {
+      await page.goto(appPath(app))
+      const labels = [
+        app.price && 'Price',
+        app.privacyUrl && 'Privacy',
+        'Support',
+        app.sourceUrl && 'Source',
+      ].filter(Boolean)
+      await expect(page.locator('dt')).toHaveText(labels as string[])
+      const details = page.locator('dl')
+      await expect(details.locator('a[href^="/contact"]')).toHaveAttribute(
+        'href',
+        `/contact?subject=${encodeURIComponent(app.name)}`
+      )
+      for (const href of [app.privacyUrl, app.sourceUrl]) {
+        if (href) await expect(details.locator(`a[href="${href}"]`)).toBeVisible()
+      }
+    })
+
+    test('shows its pictures with their captions', async ({ page }) => {
+      await page.goto(appPath(app))
+      await expect(page.locator('main figure')).toHaveCount(app.images.length)
+      const captions = app.images.flatMap(({ caption }) => caption ?? [])
+      await expect(page.locator('main figcaption')).toHaveText(captions)
+    })
+  })
+}
+
+test('an app address with a trailing slash goes to the page', async ({ page, request }) => {
+  const response = await request.get('/apps/clipso/', { maxRedirects: 0 })
+  expect(response.status()).toBe(307)
+  expect(response.headers()['location']).toBe('/apps/clipso')
+  await page.goto('/apps/clipso/')
+  await expect(page).toHaveURL('/apps/clipso')
+})
+
+for (const path of ['/', ...apps.map(appPath)]) {
+  test(`${path} pictures load at their true size without moving the page`, async ({ page }) => {
+    await page.addInitScript(() => {
+      const shifts: number[] = []
+      Object.assign(window, { shifts })
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          shifts.push((entry as PerformanceEntry & { value: number }).value)
+        }
+      }).observe({ type: 'layout-shift', buffered: true })
+    })
+    await page.goto(path)
+    await scrollThrough(page)
+    for (const picture of await page.locator('img').all()) {
+      await picture.scrollIntoViewIfNeeded()
+      const size = () =>
+        picture.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight])
+      const stated = ['width', 'height'].map((name) => picture.getAttribute(name))
+      await expect.poll(size).toEqual((await Promise.all(stated)).map(Number))
+      await expect(picture).toHaveAttribute('alt', /\S/)
+      const top = await picture.evaluate((img) => img.getBoundingClientRect().top + window.scrollY)
+      if (top > page.viewportSize()!.height) {
+        await expect(picture).toHaveAttribute('loading', 'lazy')
+      }
+    }
+    const shifts = await page.evaluate(() => (window as unknown as { shifts: number[] }).shifts)
+    expect(shifts.reduce((sum, value) => sum + value, 0)).toBeLessThan(0.01)
+  })
+
+  test(`${path} badges and chips can be read`, async ({ page }) => {
+    await page.goto(path)
+    const labels = await page.locator('[data-status], [data-chip]').all()
+    expect(labels.length).toBeGreaterThan(0)
+    for (const label of labels) {
+      const ratio = await contrast(label)
+      const name = `${path} ${await label.innerText()}`
+      test.info().annotations.push({ type: 'contrast', description: `${name} ${ratio.toFixed(2)}` })
+      expect(ratio, name).toBeGreaterThanOrEqual(4.5)
+    }
+  })
+}
+
+test.describe('blocks that slide in', () => {
+  test('wait for the scroll, then show', async ({ page }) => {
+    await page.goto('/')
+    const last = page.locator('[data-reveal]').last()
+    const opacity = () => last.evaluate((block) => getComputedStyle(block).opacity)
+    await expect.poll(opacity).toBe('0')
+    await last.scrollIntoViewIfNeeded()
+    await expect.poll(opacity).toBe('1')
+  })
+
+  test.describe('with JavaScript off', () => {
+    test.use({ javaScriptEnabled: false })
+
+    for (const path of ['/', ...apps.map(appPath)]) {
+      test(`${path} can be read`, async ({ page }) => {
+        await page.goto(path)
+        const shown = await opacities(page)
+        expect(shown.length).toBeGreaterThan(0)
+        expect(new Set(shown)).toEqual(new Set(['1']))
+      })
+    }
+  })
+})
+
+test('QuickRoute never promises the fastest route', async ({ request }) => {
+  for (const path of ['/', '/apps/quickroute']) {
+    expect(await (await request.get(path)).text(), path).not.toMatch(/fastest/i)
+  }
+})
+
+test('Velvet 21 is described as free play only', async ({ page }) => {
+  await page.goto('/apps/blackjack')
+  expect(await page.getByRole('main').innerText()).not.toMatch(
+    /\bcoins?\b|\bstore\b|redeem|redemption|sweep|cash|prize/i
+  )
+})
+
+test.describe('on a 320px phone', () => {
+  test.use({ viewport: { width: 320, height: 568 } })
+
+  for (const app of apps) {
+    test(`${appPath(app)} does not scroll sideways`, async ({ page }) => {
+      await page.goto(appPath(app))
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      )
+      expect(overflow).toBe(0)
+    })
+  }
+
+  test('the scroll arrow stays clear of the hero buttons', async ({ page }) => {
+    await page.goto('/')
+    const arrow = (await page.locator('a[href="#apps"]').boundingBox())!
+    const email = (await page.getByRole('link', { name: 'Email', exact: true }).boundingBox())!
+    expect(arrow.y).toBeGreaterThan(email.y + email.height)
+  })
+})
