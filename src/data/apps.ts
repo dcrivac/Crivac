@@ -5,6 +5,7 @@ export interface AppImage {
   alt: string
   width: number
   height: number
+  caption?: string
 }
 export interface StudioApp {
   slug: string
@@ -19,7 +20,10 @@ export interface StudioApp {
   price?: string
   privacyUrl?: string
   sourceUrl?: string
+  /** Pictures for the app's own page, the main one first. */
   images: AppImage[]
+  /** A wide picture for the app's card, when images[0] is too tall to crop well. */
+  card?: AppImage
   claude: string
 }
 
@@ -71,12 +75,20 @@ export const apps: StudioApp[] = [
     privacyUrl: '/quickroute/privacy',
     images: [
       {
-        src: '/projects/quickroute.webp',
-        alt: 'QuickRoute iPhone screen listing five sample San Diego stops with an Optimize Route button',
-        width: 1200,
-        height: 600,
+        src: '/projects/quickroute/optimized-route.webp',
+        alt: 'QuickRoute screen titled Optimized Route, with the total time, distance and number of stops above a numbered list of San Diego landmarks',
+        width: 640,
+        height: 1391,
+        caption: 'Sample data',
       },
     ],
+    card: {
+      src: '/projects/quickroute/card.webp',
+      alt: 'QuickRoute summary for a six-stop route: about 24 minutes saved, 59 minutes in total and 12.8 miles',
+      width: 1200,
+      height: 600,
+      caption: 'Sample data',
+    },
     claude:
       'Claude helped me replace a route search that froze the app at nine or more stops with the one it uses now.',
   },
@@ -95,7 +107,20 @@ export const apps: StudioApp[] = [
     ],
     how: "At most tables, your choice is checked against a basic strategy chart, with its own version for single deck. The explanation is built from your hand and the dealer's card. One table offers free doubles and splits, and there the advice is simply to take them. The card rules and the strategy are kept apart from the screens and have their own tests.",
     action: { kind: 'notify' },
-    images: [],
+    images: [
+      {
+        src: '/projects/blackjack/explanation.webp',
+        alt: 'Velvet 21 practice hand, a soft 18 against a dealer 9. The player chose Stand, and the trainer explains why the book play is Hit',
+        width: 1600,
+        height: 837,
+      },
+      {
+        src: '/projects/blackjack/strategy-chart.webp',
+        alt: 'Color-coded basic strategy chart for hard totals, soft totals and pairs, with the square for the last hand outlined',
+        width: 1000,
+        height: 1070,
+      },
+    ],
     claude:
       'Claude worked with me on the prototype, including the card rules, the strategy trainer and their tests.',
   },
@@ -119,12 +144,27 @@ export const apps: StudioApp[] = [
     sourceUrl: 'https://github.com/dcrivac/yard-picker-pro',
     images: [
       {
-        src: '/projects/yard-picker-pro.webp',
-        alt: 'Yard Picker Pro add-a-car screen with a Scan VIN button and VIN, year, make and model fields',
-        width: 1200,
-        height: 600,
+        src: '/projects/yard-picker-pro/pull-list-ranked.webp',
+        alt: 'Yard Picker Pro pull list with three cars ranked by estimated profit and a fourth marked not worth pulling',
+        width: 1000,
+        height: 1036,
+        caption: 'Sample data',
+      },
+      {
+        src: '/projects/yard-picker-pro/pull-list-profit.webp',
+        alt: 'Profit math for a Toyota Tacoma tailgate: the eBay price minus the yard price, labor, eBay fees and shipping',
+        width: 1000,
+        height: 1007,
+        caption: 'Sample data',
       },
     ],
+    card: {
+      src: '/projects/yard-picker-pro/card.webp',
+      alt: 'Three cars in Yard Picker Pro ranked by estimated profit, from $292 down to $72',
+      width: 1200,
+      height: 600,
+      caption: 'Sample data',
+    },
     claude:
       'Claude helped me move the app to Cloudflare Workers, and it also suggests the parts and reads the VIN photos inside the app.',
   },
