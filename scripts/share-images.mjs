@@ -1,7 +1,8 @@
 // Makes the 1200x630 pictures shown when a page is shared. Run `npm run share-images` after
 // changing an app's name, tagline, caption or card picture, then commit public/share/ and
-// scripts/share-images.json (a unit test compares that record with the current data). Run it on a
-// Mac, so the text is set in the same font. Not part of the site build.
+// scripts/share-images.json (a unit test compares that record with the current data). Best on a
+// Mac, so the font matches. It also works on Linux, such as in a cloud session, with a slightly
+// different font. Not part of the site build.
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
 import sharp from 'sharp'

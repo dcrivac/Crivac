@@ -29,44 +29,37 @@ Some tests quote the words, names and addresses on the site. After an edit, run 
 `main` runs only `npm test` before it deploys. The browser tests run on pull requests.
 
 ### Launch an app
-In `src/data/apps.ts`, change two fields of the app's entry. Its card, page, badge and button follow.
+In `src/data/apps.ts`, change two lines of the app's entry. Its card, page, badge and button follow.
 
 ```ts
 status: 'Shipped',
 action: { kind: 'link', label: 'Get QuickRoute', href: 'https://...' },
 ```
 
-`action: { kind: 'notify' }` shows the "email me when it's ready" form instead. `status` is `Shipped`,
-`Beta` or `In development`: the first two take a link, the last takes the form (a test checks this).
+`status` is `Shipped`, `Beta` or `In development`. The first two take a `link` button, like the one
+above. The last takes the "email me when it's ready" form: `action: { kind: 'notify' }`.
 
-Then:
-- Change the words that still call it unfinished, such as `lead` in `src/pages/index.astro`.
-- Its card stays where it was, for example under "In the Works". To move it, change `placement` and
-  move the entry too: `apps` is in home page order (`lead`, then `featured`, then `compact`). A move
-  also needs `npm run share-images` and the new order in `tests/unit/apps.test.ts`. Two tests in
-  `tests/e2e/pages.spec.ts` also expect QuickRoute to be the second entry.
-- The form tests use QuickRoute's page. When QuickRoute launches, point them at an app that still has
-  the form: in `tests/e2e/forms.spec.ts`, replace `/apps/quickroute` with `/apps/blackjack`, and
-  `QuickRoute` with `Velvet 21` in `Notify me: QuickRoute` and `QuickRoute is ready`.
+Then change any words that still call the app unfinished, such as `lead` in `src/pages/index.astro`.
+
+Its card stays where it was, for example under "In the Works". To move it, change `placement` and move
+the entry too, because `apps` is in home page order: `lead`, `featured`, then `compact`. The tests
+then say what else to update.
 
 ### Add an app
-1. In `src/data/apps.ts`, copy an entry and put the copy after the others of its `placement`
-   (`featured`, `compact`, or `lead`, which only one app has, a Shipped one). The order of `apps` is
-   the order on the home page.
-2. Change every field, including a new `slug`: the page appears at `/apps/<slug>`. Delete `price`,
-   `privacyUrl` and `sourceUrl` if the app has none. Give 3 or 4 `points` and 1 to 3 `technologies`.
-3. Put WebP pictures in `public/projects/<slug>/`, each with its real `width` and `height`, an `alt`
-   and a short `name` of its own. `card` is the wide picture on the home page (at least 1.9 times as
-   wide as tall, such as 1200x600). If the pictures have captions, always give `card`, with its caption:
-   without it a test fails.
-4. Add the `slug`, in the same position, to the order list in `tests/unit/apps.test.ts`, and `/apps/<slug>` to `addresses` in
-   `tests/e2e/site.spec.ts`.
-5. Run `npm run share-images`, then the tests. Commit the new pictures with the change.
+1. In `src/data/apps.ts`, copy an entry and paste it after the others with the same `placement`,
+   `featured` or `compact`. (Only one app is `lead`.)
+2. Give it a new `slug`, which makes the page `/apps/<slug>`, and change every field. Delete any the
+   app doesn't have, such as `price` or `sourceUrl`. Give 3 or 4 `points`.
+3. Put its pictures, as WebP files, in `public/projects/<slug>/`, and give each its real `width` and
+   `height`. The home page shows `card`, or else the first of `images`: make that one twice as wide as
+   tall, such as 1200x600.
+4. Run `npm run share-images`, then the tests. Two of them keep their own list of apps and pages, and
+   their messages say what to add. Commit the new share pictures too.
 
 ### Rules for the words
 - Claim only what the app does today. Caption pictures with invented content "Sample data".
-- Velvet 21 is free play. Never mention or show coins, a store or redemption. A test rejects the word
-  "store" anywhere in its entry, including inside a Google Play address.
+- Velvet 21 is free play. Never mention or show coins, a store or redemption. Its button may link to
+  Google Play or the App Store, but no words a visitor reads may say "store".
 - Say "Source on GitHub", not "open source", unless the repo has a license.
 - Crivac Creations is independent. Never suggest that Anthropic endorses it.
 
@@ -107,12 +100,13 @@ Pull requests build and run the tests, so a broken build shows up before merge.
 - `src/pages/404.astro` is the not-found page (`not_found_handling: "404-page"` in `wrangler.jsonc`).
 - `public/_redirects` sends the old `/yp2.html` to Yard Picker Pro's own domain.
 - `public/robots.txt` and the sitemap are for Google. `src/pages/sitemap.xml.ts` builds the sitemap:
-  app pages come from `apps` by themselves. Add any other new page to `paths` there, and to
-  `addresses` in `tests/e2e/site.spec.ts`, only if it returns 200.
+  app pages come from `apps` by themselves. Add any other new page to `paths` there, only if it
+  returns 200.
 - `public/share/` holds the pictures shown when a page is shared. After changing the studio name or
   tagline, or an app's name, tagline, caption or card picture, run `npm run share-images` and commit
   `public/share/` and `scripts/share-images.json`; a unit test fails until you do, which also stops a
-  deploy. Run it on a Mac, so the text is set in the same font.
+  deploy. Best on a Mac, so the font matches. It also works on Linux, such as in a cloud session, with
+  a slightly different font. Like the browser tests, it needs `npx playwright install chromium` once.
 - The workflow needs one GitHub Actions secret: `CLOUDFLARE_API_TOKEN` (Edit Cloudflare
   Workers template, scoped to this account and the crivac.com zone).
 - The forms send through Web3Forms with the public key `PUBLIC_WEB3FORMS_KEY` (Astro exposes only
