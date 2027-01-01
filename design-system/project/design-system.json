@@ -268,8 +268,8 @@
  },
  "lastChange": {
   "by": "David Crivac",
-  "at": "2027-01-01T13:18:02.000Z",
+  "at": "2027-01-01T20:29:47.000Z",
   "via": "GitHub · dcrivac/Crivac",
-  "note": "Form fields pass their ref on, so form libraries can read them"
+  "note": "Matches the new studio site: app pages, notify form, Beta badge and new app pictures"
  }
 }
