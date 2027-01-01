@@ -312,8 +312,9 @@ test.describe('app pictures that share a row', () => {
 test('headings on black have the purple rule, and those on gray the emerald one', async ({
   page,
 }) => {
-  const signUp = notifyApp ? [appPath(notifyApp)] : []
-  for (const path of ['/', ...signUp, '/contact', '/privacy', ...storyPaths]) {
+  // One app page, the one with the sign-up form while there is one.
+  const appPage = appPath(notifyApp ?? leadApp)
+  for (const path of ['/', appPage, '/contact', '/privacy', ...storyPaths]) {
     await page.goto(path)
     const accents = await page
       .locator('[data-accent]')

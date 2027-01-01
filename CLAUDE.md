@@ -105,8 +105,9 @@ Pull requests build and run the tests, so a broken build shows up before merge.
 - `public/share/` holds the pictures shown when a page is shared. After changing the studio name or
   tagline, or an app's name, tagline, caption or card picture, run `npm run share-images` and commit
   `public/share/` and `scripts/share-images.json`; a unit test fails until you do, which also stops a
-  deploy. Best on a Mac, so the font matches. It also works on Linux, such as in a cloud session, with
-  a slightly different font. Like the browser tests, it needs `npx playwright install chromium` once.
+  deploy. Best on a Mac, so the font matches. It also works on Linux, with a slightly different font.
+  It needs Chromium once: `npx playwright install chromium`, or on Linux
+  `npx playwright install --with-deps chromium`.
 - The workflow needs one GitHub Actions secret: `CLOUDFLARE_API_TOKEN` (Edit Cloudflare
   Workers template, scoped to this account and the crivac.com zone).
 - The forms send through Web3Forms with the public key `PUBLIC_WEB3FORMS_KEY` (Astro exposes only
