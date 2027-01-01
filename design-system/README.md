@@ -42,34 +42,21 @@ npm run check    # builds both, then compares the design system with the site
 ```
 
 `check` draws each part the site uses with the site's own words, in a box of the same width, and compares
-it with the built site, at 1280px, 768px and 390px where its layout changes. It reads the styles, tag, text,
-role and `aria-*` of everything inside, and hover and focus at 1280px. The forms are tried with answers
-made up on your computer, so nothing is sent. It also tests the nav menu, the notify form, Reduce Motion,
-that components follow their tokens, and that form fields work with a form library.
+it with the built site, at 1280px, 768px and 390px where its layout changes or could. For everything inside
+it reads the tag, text, role, `alt` and `aria-*`, and the styles listed in `props` in `scripts/check.mjs`, at
+rest and, at 1280px, with hover and focus. Block headings on app pages have no part, so those are compared with the
+`heading-lg` token. The forms are tried with answers made up on your computer, so nothing is sent. It also
+tests the nav menu, the notify form, Reduce Motion, that components follow their tokens, and that form
+fields work with a form library.
 
 It reads the page, not pictures, so look at `shots/` too. It leaves out the base primitives on their own,
-the parts and variants the site does not use now, the previews' own layout, the pressed state and the
-hero's particles. For cards and app page headers it compares the contents one by one, not the total height.
-A line that starts with `FAIL` names what differs. To check one part, name it:
-`node scripts/check.mjs ProjectCard`.
+the parts and variants the site does not use now, where links lead, the previews' own layout, the pressed
+state and the hero's particles. A line that starts with `FAIL` names what differs. To check one part, name it:
+`node scripts/check.mjs ProjectCard`. That fails for a part with no comparison of its own. `StatusBadge`,
+`TechChip` and `Textarea`, for example, are compared inside the parts that hold them.
 
 On your own computer, run `npx playwright install chromium` once. Claude Code on the web already has
 the browser, for the exact Playwright version pinned here.
-
-### Waiting for a decision
-
-The site and the design system still differ in eight places that David has not decided on. They are not
-rules, so do not copy either side as one. `check` shows each as `wait`, with the values it expects, and
-fails when one changes or goes away.
-
-- Card pictures: their sizes and crops, mostly on phones and tablets
-- Headings on small cards: the site uses `h3`, `ProjectCard` uses `h4`
-- Section titles: the site breaks them into even lines
-- `IconLink`: the site uses only `glass`
-- App pictures: the site puts a "View Full Size" link under each
-- App pages: the site has a link back to "Apps" above the name
-- App pages: the site aligns most headings left, `SectionHeading` is centred
-- Lead and featured cards: on the site they stay up when the cursor is at their bottom edge
 
 ## Update the artifact
 
