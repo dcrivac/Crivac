@@ -1,12 +1,14 @@
-<!-- @dsCard group="Page" width=960 height=454 -->
+<!-- @dsCard group="Page" width=960 height=405 -->
 <!doctype html>
 <html lang="en"><body style="margin:0">
 <div class="dark bg-black text-white " id="root"></div>
 <script>
 const h = React.createElement, C = window.Crivac, I = C.Icons;
+const items = [['Apps', '/#apps'], ['How I Build', '/how-i-build'], ['About', '/about'], ['Contact', '/contact']].map(([label, href]) => ({ label, href }));
+document.addEventListener('click', (e) => e.target.closest('a') && e.preventDefault()); // links stay in the preview
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'space-y-4' },
-  h(C.NavBar, { brand: 'Crivac Creations', items: ['home', 'about', 'skills', 'projects', 'contact'], className: 'relative' }),
-  h('div', { className: 'bg-gray-900' }, h(C.NavBar, { brand: 'Crivac Creations', items: ['home', 'about', 'skills', 'projects', 'contact'], scrolled: true, className: 'relative' })),
-  h('div', { className: 'mx-auto w-[390px] rounded-lg border border-white/10 bg-gray-900' }, h(C.NavBar, { brand: 'Crivac Creations', items: ['home', 'about', 'skills', 'projects', 'contact'], defaultMenuOpen: true, className: 'relative' }))));
+  h(C.NavBar, { brand: 'Crivac Creations', items, current: '/', className: 'relative' }),
+  h('div', { className: 'bg-gray-900' }, h(C.NavBar, { brand: 'Crivac Creations', items, current: '/about', scrolled: true, className: 'relative' })),
+  h('div', { className: 'mx-auto w-[390px] max-w-full rounded-lg border border-white/10 bg-gray-900' }, h(C.NavBar, { brand: 'Crivac Creations', items, current: '/apps/clipso', defaultMenuOpen: true, className: 'relative' }))));
 </script>
 </body></html>

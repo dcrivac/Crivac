@@ -1,13 +1,19 @@
-<!-- @dsCard group="Cards" width=960 height=486 -->
+<!-- @dsCard group="Cards" width=1280 height=866 -->
 <!doctype html>
 <html lang="en"><body style="margin:0">
-<div class="dark bg-gray-900 text-white p-6" id="root"></div>
+<div class="dark bg-gray-900 text-white" id="root"></div>
 <script>
 const h = React.createElement, C = window.Crivac, I = C.Icons;
-ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'grid items-start gap-8 md:grid-cols-2' },
-  h(C.ProjectCard, { title: 'Clipso', status: 'Shipped', image: '/_blob/3c2c97a450393ef401f73c50c35e242f', imageAlt: 'Clipso menu bar window with a search field and recent clips', github: '#', live: '#',
-    description: 'A private clipboard manager for Mac that finds what you copied by meaning, not just keywords.', technologies: ['Swift', 'SwiftUI', 'Core Data', 'NaturalLanguage', 'Vision'] }),
-  h(C.ProjectCard, { variant: 'compact', title: 'Metric Pulse', status: 'In development', image: '/_blob/3efe921dbbdedede3810f5b8bef60b65', imageAlt: 'Metric Pulse dashboard on iPhone', github: '#',
-    description: "Shows delivery drivers where they stand on their platform tier and what it takes to keep it. It logs daily metrics, computes the rolling 14-day window, warns when a strong day is about to age out, and includes a calculator for what the coming days need to look like to reach or hold a tier. Data stays on the device with SwiftData, with local notifications and CSV export.", technologies: ['Swift', 'SwiftUI', 'SwiftData'] })));
+ReactDOM.createRoot(document.getElementById('root')).render(h(React.Fragment, null,
+  h('div', { className: 'p-6' },
+    h(C.ProjectCard, { variant: 'lead', title: 'Clipso', status: 'Shipped', href: '#', image: '/_blob/3c2c97a450393ef401f73c50c35e242f', imageAlt: 'Clipso window with a search field above code, link and text clips', caption: 'Sample data',
+      description: 'Finds what you copied by meaning, not just keywords.', detail: 'Smart search, part of Pro, can find a clip when you remember the idea but not the words.', technologies: ['Swift', 'SwiftUI', 'NaturalLanguage'] })),
+  h('div', { className: 'grid lg:grid-cols-2' },
+    h('div', { className: 'bg-black p-6' },
+      h(C.ProjectCard, { title: 'QuickRoute', status: 'In development', href: '#', image: '/_blob/c0548ff6c940297d5fddc48e672e7544', imageAlt: 'QuickRoute list of five San Diego stops above an Optimize Route button', caption: 'Sample data',
+        description: "Sorts a driver's delivery stops into a shorter route.", technologies: ['Flutter', 'Dart', 'Google Maps'] })),
+    h('div', { className: 'p-6' },
+      h(C.ProjectCard, { variant: 'compact', title: 'Yard Picker Pro', status: 'Beta', href: '#', image: '/_blob/c3a8be7b737584356f9a49aa94e1ed30', imageAlt: 'Yard Picker Pro screen for adding cars, with a Scan VIN button',
+        description: 'Tells junkyard pickers which cars and parts are worth pulling.', technologies: ['TypeScript', 'Cloudflare Workers', 'D1'] })))));
 </script>
 </body></html>

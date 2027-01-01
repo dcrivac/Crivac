@@ -11,6 +11,8 @@ const types = {
   '.css': 'text/css',
   '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.json': 'application/json',
 }
 
 export const components = fs
@@ -53,7 +55,13 @@ function upload(id) {
 }
 
 export const previewUrl = (component) => `http://design-system.test/${component}`
-export const siteUrl = 'http://site.test/'
+export const siteUrl = 'http://site.test'
+
+// As the site's Worker does: /contact is contact.html, and a folder is not a page
+function sitePage(pathname) {
+  const file = path.join(site, 'dist', pathname === '/' ? 'index.html' : pathname)
+  return path.extname(file) ? file : `${file}.html`
+}
 
 export async function open(options) {
   const browser = await chromium.launch()
@@ -67,7 +75,7 @@ export async function open(options) {
         ? route.fulfill({ body: fs.readFileSync(file), contentType: types[path.extname(file)] })
         : route.fulfill({ status: 404 })
     if (url.host === 'site.test') {
-      return send(path.join(site, 'dist', url.pathname === '/' ? 'index.html' : url.pathname))
+      return send(sitePage(url.pathname))
     }
     if (url.host !== 'design-system.test') return route.abort()
     if (url.pathname.startsWith('/_blob/')) return send(upload(url.pathname.slice(7)))

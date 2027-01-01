@@ -21,7 +21,7 @@ in the same pull request.
 
 | Path                 | What it is                                                                                              |
 | -------------------- | ------------------------------------------------------------------------------------------------------- |
-| `src/parts.tsx`      | The components, copied from the site's sections and given props                                         |
+| `src/parts.tsx`      | The components, copied from the site's `components/site/` and given props                               |
 | `src/index.tsx`      | What the bundle exports. `Button`, `Card`, `Input` and `Textarea` come straight from `components/ui`    |
 | `scripts/tokens.mjs` | Every token and its usage note. Color values come from `globals.css` and Tailwind's palette             |
 | `project/`           | What the artifact holds: the brand book (`README.md`), a README and preview per component, `index.d.ts` |
@@ -41,10 +41,10 @@ npm run render   # a picture of every preview in shots/, and updates the preview
 npm run check    # builds both, then compares the design system with the site
 ```
 
-`check` compares buttons, fields, icon links and nav links with the built site, including hover and
-focus. It also tests the nav menu, Reduce Motion, that components follow their tokens, and that form
-fields work with a form library. It does not compare cards, headings, badges or the hero layout: look
-at those in `shots/`.
+`check` compares each part with the same part on the built site, at 1280px and where it matters with
+hover and focus. It also tests the nav menu, the notify form, Reduce Motion, that components follow
+their tokens, and that form fields work with a form library. It reads styles, not pictures, and no
+phone widths, so look at `shots/` too. A line that starts with `FAIL` names what differs.
 
 On your own computer, run `npx playwright install chromium` once. Claude Code on the web already has
 the browser, for the exact Playwright version pinned here.

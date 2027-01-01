@@ -1,7 +1,7 @@
-A technology or skill name.
+A technology name.
 
-Provide the name as children. `variant`: `pill` (default, emerald) on featured projects, `skill` (neutral) in skill cards, `tag` (small, grey) on compact projects.
+Provide the name as children. `variant`: `pill` (default, emerald) on lead and featured project cards, `tag` (small, grey) on compact ones, `skill` (neutral) in skill cards, which the site does not use now. `as` is `span` (default) or `li` in a list.
 
-- Use the vendor's own spelling: "SwiftUI", "Node.js", "Cloudflare Workers".
-- Chips are labels, not buttons. Do not make them clickable.
+- Use the vendor's own spelling: "SwiftUI", "Google Maps", "Cloudflare Workers".
+- Chips are labels, not buttons. They do not react to the cursor, and they are never links.
 - Do not mix variants in one row.

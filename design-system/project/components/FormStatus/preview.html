@@ -1,0 +1,11 @@
+<!-- @dsCard group="Forms" height=260 -->
+<!doctype html>
+<html lang="en"><body style="margin:0">
+<div class="dark bg-black text-white p-6" id="root"></div>
+<script>
+const h = React.createElement, C = window.Crivac, I = C.Icons;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'mx-auto max-w-md' },
+  h(C.FormStatus, { state: 'sent', sent: { title: "You're on the list", text: "I'll email you when QuickRoute is ready." } }),
+  h(C.FormStatus, { state: 'failed', failed: { title: 'Your message may not have sent', text: 'No confirmation came back. Please try again or contact me directly via email.' } })));
+</script>
+</body></html>

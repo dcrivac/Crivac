@@ -1,0 +1,12 @@
+<!-- @dsCard group="Page" width=960 height=294 -->
+<!doctype html>
+<html lang="en"><body style="margin:0">
+<div class="dark bg-black text-white" id="root"></div>
+<script>
+const h = React.createElement, C = window.Crivac, I = C.Icons;
+ReactDOM.createRoot(document.getElementById('root')).render(h(C.AppPageHeader, {
+  name: 'QuickRoute', status: 'In development', platforms: ['iPhone', 'Android'],
+  tagline: "Sorts a driver's delivery stops into a shorter route.",
+}, h(C.BrandButton, { href: '#' }, "Email Me When It's Ready")));
+</script>
+</body></html>

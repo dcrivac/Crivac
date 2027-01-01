@@ -1,9 +1,18 @@
-<!-- @dsCard group="Page" height=148 -->
+<!-- @dsCard group="Page" height=218 -->
 <!doctype html>
 <html lang="en"><body style="margin:0">
-<div class="dark bg-black text-white p-6" id="root"></div>
+<div class="dark bg-gray-900 text-white pt-6" id="root"></div>
 <script>
 const h = React.createElement, C = window.Crivac, I = C.Icons;
-ReactDOM.createRoot(document.getElementById('root')).render(h(C.Footer, null, '© 2026 David Crivac. Designed and built with React and Tailwind CSS.'));
+const items = [['Apps', '/#apps'], ['How I Build', '/how-i-build'], ['About', '/about'], ['Contact', '/contact']].map(([label, href]) => ({ label, href }));
+document.addEventListener('click', (e) => e.target.closest('a') && e.preventDefault()); // links stay in the preview
+ReactDOM.createRoot(document.getElementById('root')).render(h(C.Footer, {
+  items,
+  links: [
+    { label: 'admin@crivac.com', href: 'mailto:admin@crivac.com' },
+    { label: 'GitHub', href: 'https://github.com/dcrivac' },
+    { label: 'Privacy', href: '/privacy' },
+  ],
+}, 'Claude is made by Anthropic. Crivac Creations is independent and not affiliated with Anthropic.'));
 </script>
 </body></html>

@@ -1,7 +1,8 @@
-A link shown as a single icon, for profiles and project links.
+A link shown as a single icon, for profiles and email.
 
-Provide `icon` (from `Icons`), `label` (read by screen readers) and `href`. `variant`: `glass` (default) in the hero, `square` in the contact section, `overlay` on a featured project image, `overlay-sm` on a compact one.
+Provide `icon` (from `Icons`), `label` (read by screen readers) and `href`. `variant`: `glass` (default), `square`, `overlay` or `overlay-sm`.
 
-- Order them GitHub first, then the live link or email.
+- `glass` is the one in the hero. The site does not use the other three now: project cards no longer have icons over the picture.
+- Order them GitHub first, then email.
 - `glass` and `square` are 42px, `overlay` 35px, `overlay-sm` 28px. Prefer the larger ones for touch.
-- On hover `square` and the overlays fill with `color-emerald-500` and their icon turns `color-black`; `glass` tints and glows.
+- On hover `glass` tints, glows, grows 15% and tilts 5 degrees. `square` and the overlays fill with `color-emerald-500` and their icon turns `color-black`. With Reduce Motion on, only the colors change.

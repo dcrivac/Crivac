@@ -1,7 +1,8 @@
-The centred title, gradient rule and optional lead that open every section.
+The centred title, gradient rule and optional lead that open a section.
 
-Provide `title`, and `lead` for one sentence of context. `accent` is `emerald` (default) or `purple`.
+Provide `title`, and `lead` for one sentence of context. `accent` is `emerald` (default) or `purple`. `as` is `h2` (default) or `h1`.
 
-- Alternate the accents down the page: emerald on `color-gray-900` sections, purple on `color-black` ones.
-- Titles are Title Case and two or three words: "Featured Projects", "Get In Touch".
+- The accent follows the ground: emerald on `color-gray-900`, purple on `color-black`.
+- Use `as: 'h1'` when it opens the page, as "Get In Touch" does on the contact page. Each page has one `h1`.
+- Titles are Title Case and two to four words: "In the Works", "More from the Studio".
 - One per section. Use `heading-lg` for blocks inside it.

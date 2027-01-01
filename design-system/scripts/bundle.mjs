@@ -11,6 +11,7 @@ fs.mkdirSync(path.join(out, 'lib'), { recursive: true })
 const names = [
   'Hero',
   'NavBar',
+  'AppPageHeader',
   'SectionHeading',
   'Footer',
   'BrandButton',
@@ -20,10 +21,12 @@ const names = [
   'FeatureCard',
   'SkillCard',
   'ProjectCard',
-  'ContactRow',
+  'DetailsList',
   'StatusBadge',
   'TechChip',
+  'NotifyForm',
   'FormField',
+  'FormStatus',
   'Input',
   'Textarea',
   'Reveal',
@@ -84,19 +87,12 @@ const source = fs
     `@import 'tailwindcss' source(none);
 @source "${root}/src";
 @source "${site}/components/ui/{button,card,input,textarea}.tsx";
-@source "${site}/components/figma";
 @source "${project}/components/*/preview.html";`
   )
-const shimmer = `
-@keyframes cc-shimmer{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-.cc-shimmer{animation:cc-shimmer 3s ease infinite}
-@media (prefers-reduced-motion: reduce){.cc-shimmer{animation:none}}
-`
 const postcss = siteRequire('postcss')
 const tailwind = siteRequire('@tailwindcss/postcss')
-let css = (
-  await postcss([tailwind({ optimize: false })]).process(source + shimmer, { from: globalsFile })
-).css
+let css = (await postcss([tailwind({ optimize: false })]).process(source, { from: globalsFile }))
+  .css
 
 const tokens = JSON.parse(fs.readFileSync(path.join(project, 'tokens.json'), 'utf8'))
 const has = new Set(Object.values(tokens).flatMap((f) => f?.tokens?.map((t) => t.name) ?? []))

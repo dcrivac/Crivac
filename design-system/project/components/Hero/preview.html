@@ -6,12 +6,12 @@
 const h = React.createElement, C = window.Crivac, I = C.Icons;
 ReactDOM.createRoot(document.getElementById('root')).render(h(C.Hero, {
   className: 'min-h-[540px]',
-  greeting: "Hello, I'm", name: 'David Kenji Crivac',
-  titles: ['macOS & iOS Developer', 'Swift & SwiftUI Engineer', 'Indie App Developer', 'Full-Stack Builder'],
-  lead: 'I build native apps for Mac and iPhone in Swift and SwiftUI, along with the web tools and backends behind them. Each one starts with a real problem and ships with tests, licensing and deployment.',
-  onMore: () => {},
-}, h(C.BrandButton, null, 'View My Work'),
-  h('div', { className: 'flex items-center space-x-4' },
+  name: 'Crivac Creations',
+  tagline: 'Quality apps and games, built with Claude.',
+  lead: "I build each app with Claude's help. Clipso, a clipboard manager for your Mac, is ready today. A route planner for delivery drivers and a game that teaches blackjack are in development.",
+  more: { label: 'Scroll to the apps', href: '#apps' },
+}, h(C.BrandButton, { href: '#' }, 'Get Clipso'),
+  h('div', { className: 'flex items-center gap-4' },
     h(C.IconLink, { icon: I.Github, label: 'GitHub', href: '#' }),
     h(C.IconLink, { icon: I.Mail, label: 'Email', href: '#' }))));
 </script>
