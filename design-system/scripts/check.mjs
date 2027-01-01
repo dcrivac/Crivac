@@ -3,10 +3,12 @@
 import { open, previewUrl, siteUrl } from './browser.mjs'
 
 let failed = 0
-const report = (name, problems) => {
-  if (problems.length) failed++
+let waiting = 0
+// A known difference that David has not decided on yet is shown as `wait`, not as a failure
+const report = (name, problems, undecided) => {
+  if (problems.length) undecided ? waiting++ : failed++
   console.log(
-    `${problems.length ? 'FAIL' : 'ok  '} ${name}${problems.map((p) => `\n       ${p}`).join('')}`
+    `${problems.length ? (undecided ? 'wait' : 'FAIL') : 'ok  '} ${name}${problems.map((p) => `\n       ${p}`).join('')}`
   )
 }
 
@@ -247,6 +249,14 @@ const pairs = [
     preview: first('h2'),
   },
   {
+    name: 'SectionHeading line breaks',
+    component: 'SectionHeading',
+    site: inMain('h2:has(+ [data-accent])'),
+    preview: first('h2'),
+    only: ['textWrap'],
+    undecided: true,
+  },
+  {
     name: 'SectionHeading h1',
     also: ['textAlign'],
     component: 'SectionHeading',
@@ -289,6 +299,14 @@ const pairs = [
     states: ['focus'],
     pseudo: '::after',
     ignore: ['height'],
+  },
+  {
+    name: 'ProjectCard picture shape',
+    component: 'ProjectCard',
+    site: (p) => card('Yard Picker Pro', '[data-scrim]')(p).locator('..'),
+    preview: (p) => card('Yard Picker Pro', '[data-scrim]')(p).locator('..'),
+    only: ['aspectRatio'],
+    undecided: true,
   },
   {
     name: 'ProjectCard caption',
@@ -391,7 +409,9 @@ async function matchesSite(pairs) {
   const { browser, context, errors } = await open({ viewport: { width: 1280, height: 900 } })
   for (const pair of pairs) {
     const { name, component, path = '/', before, states = ['rest'] } = pair
-    const names = [...props, ...(pair.also ?? [])].filter((p) => !pair.ignore?.includes(p))
+    const names = (pair.only ?? [...props, ...(pair.also ?? [])]).filter(
+      (p) => !pair.ignore?.includes(p)
+    )
     const site = await context.newPage()
     const page = await context.newPage()
     try {
@@ -414,7 +434,8 @@ async function matchesSite(pairs) {
           `${name}, ${state}`,
           names
             .filter((p) => expected[p] !== actual[p])
-            .map((p) => `${p}: site ${expected[p]}, design system ${actual[p]}`)
+            .map((p) => `${p}: site ${expected[p]}, design system ${actual[p]}`),
+          pair.undecided
         )
       }
     } catch (error) {
@@ -703,4 +724,5 @@ await Promise.all(
   })
 )
 console.log(failed ? `\n${failed} failed` : '\nAll passed')
+if (waiting) console.log(`${waiting} known differences waiting for a decision`)
 process.exit(failed ? 1 : 0)

@@ -45,6 +45,7 @@ npm run check    # builds both, then compares the design system with the site
 hover and focus. It also tests the nav menu, the notify form, Reduce Motion, that components follow
 their tokens, and that form fields work with a form library. It reads styles, not pictures, and no
 phone widths, so look at `shots/` too. A line that starts with `FAIL` names what differs.
+`wait` marks a known difference that David has not decided on yet.
 
 On your own computer, run `npx playwright install chromium` once. Claude Code on the web already has
 the browser, for the exact Playwright version pinned here.
