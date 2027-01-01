@@ -23,7 +23,7 @@ VITE_WEB3FORMS_KEY=your_actual_access_key_here
 
 ### 3. Update .gitignore
 
-Make sure `.env` is in your `.gitignore` file to keep your access key secure:
+Make sure `.env` is in your `.gitignore` file, so local settings stay out of git:
 
 ```
 .env
@@ -32,11 +32,11 @@ Make sure `.env` is in your `.gitignore` file to keep your access key secure:
 
 ### 4. Deploy Configuration
 
-When deploying to Vercel, Netlify, Cloudflare, or other platforms:
+The live site gets its key from `VITE_WEB3FORMS_KEY` in the "Build project" step of
+`.github/workflows/deploy.yml`. To change it, edit it there and push to `main`.
 
-1. Go to your project's environment variables settings
-2. Add: `VITE_WEB3FORMS_KEY` with your access key as the value
-3. Redeploy your site
+Web3Forms keys are public: they only let someone send you a message, and every visitor's browser
+receives this one. See [their FAQ](https://docs.web3forms.com/getting-started/faq).
 
 ## Features Implemented
 
