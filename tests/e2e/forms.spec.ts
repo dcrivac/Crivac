@@ -48,11 +48,11 @@ const status = (page: Page) => page.locator('[aria-live="polite"]')
 const fallbackLink = (page: Page) => status(page).locator('a[href="mailto:admin@crivac.com"]')
 
 const typed = {
-  'First Name': 'Ada',
+  'First Name': '  Ada ',
   'Last Name': 'Lovelace',
   Email: '  me@example.com ',
-  Subject: 'A question',
-  Message: 'Does Clipso sync between Macs?',
+  Subject: '  A question ',
+  Message: '  Does Clipso sync between Macs?  ',
 }
 
 async function fillContact(page: Page) {
@@ -72,6 +72,34 @@ const contactFields = {
   subject: 'A question',
   message: 'Does Clipso sync between Macs?',
   from_name: 'Crivac.com Contact Form',
+}
+
+// The browser's own 15 second timer cannot be moved, so swap in one that Playwright's clock can.
+async function controlTimeouts(page: Page) {
+  await page.clock.install()
+  await page.addInitScript(() => {
+    AbortSignal.timeout = (ms) => {
+      const controller = new AbortController()
+      setTimeout(() => controller.abort(new DOMException('', 'TimeoutError')), ms)
+      return controller.signal
+    }
+  })
+}
+
+async function waitOutTheReply(page: Page) {
+  await expect(sendButton(page)).toHaveText('Sending...')
+  await page.clock.fastForward(14_000)
+  await expect(sendButton(page)).toHaveText('Sending...')
+  await page.clock.fastForward(2_000)
+}
+
+const consoleErrors = (page: Page) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  return errors
 }
 
 async function expectInvalid(page: Page, label: string, message: string) {
@@ -125,7 +153,7 @@ test.describe('the contact form', () => {
       await fillContact(page)
       await sendButton(page).click()
 
-      await expect(status(page)).toContainText('Failed to send message')
+      await expect(status(page)).toContainText('Your message may not have sent')
       await expect(fallbackLink(page)).toHaveText('admin@crivac.com')
       for (const [label, value] of Object.entries(typed)) {
         // The browser itself trims an email field.
@@ -137,6 +165,21 @@ test.describe('the contact form', () => {
       await expect(status(page)).toContainText('Message sent successfully!')
     })
   }
+
+  test('unlocks and says so when no reply comes', async ({ page }) => {
+    reply = () => new Promise(() => {})
+    await controlTimeouts(page)
+    await open(page, '/contact')
+    await fillContact(page)
+    await sendButton(page).click()
+    await waitOutTheReply(page)
+
+    await expect(status(page)).toContainText('Your message may not have sent')
+    await expect(fallbackLink(page)).toHaveText('admin@crivac.com')
+    await expect(field(page, 'Message')).toBeEditable()
+    await expect(field(page, 'Message')).toHaveValue(typed.Message)
+    await expect(sendButton(page)).toHaveText('Send Message')
+  })
 
   test('sends once however many times Send is pressed', async ({ page }) => {
     const release = holdReply()
@@ -174,7 +217,8 @@ test.describe('the contact form', () => {
     await expect(field(page, 'Subject')).toHaveAttribute('maxlength', '200')
   })
 
-  test('keeps a subject typed before the script arrived', async ({ page }) => {
+  test('keeps and sends everything typed before the script arrived', async ({ page }) => {
+    const errors = consoleErrors(page)
     let release = () => {}
     const held = new Promise<void>((resolve) => (release = resolve))
     await page.route('**/_astro/*.js', async (route) => {
@@ -182,10 +226,24 @@ test.describe('the contact form', () => {
       await route.continue()
     })
     await page.goto('/contact?subject=Clipso', { waitUntil: 'commit' })
-    await field(page, 'Subject').fill('My own subject')
+    await fillContact(page)
     release()
     await expect(page.locator('form[novalidate]')).toHaveCount(1)
-    await expect(field(page, 'Subject')).toHaveValue('My own subject')
+    for (const [label, value] of Object.entries(typed)) {
+      await expect(field(page, label)).toHaveValue(label === 'Email' ? value.trim() : value)
+    }
+
+    await sendButton(page).click()
+    await expect(status(page)).toContainText('Message sent successfully!')
+    expect(await postedFields(page, sent[0])).toEqual(contactFields)
+    expect(errors).toEqual([])
+  })
+
+  test('loads a prefilled subject without console errors', async ({ page }) => {
+    const errors = consoleErrors(page)
+    await open(page, '/contact?subject=Clipso')
+    await expect(field(page, 'Subject')).toHaveValue('Clipso')
+    expect(errors).toEqual([])
   })
 })
 
@@ -218,8 +276,24 @@ test.describe('the notify form', () => {
     await open(page, '/dev-notify')
     await field(page, 'Email').fill('me@example.com')
     await button(page).click()
+    await expect(status(page)).toContainText('Your sign-up may not have gone through')
     await expect(fallbackLink(page)).toHaveText('admin@crivac.com')
     await expect(field(page, 'Email')).toHaveValue('me@example.com')
+  })
+
+  test('unlocks and says so when no reply comes', async ({ page }) => {
+    reply = () => new Promise(() => {})
+    await controlTimeouts(page)
+    await open(page, '/dev-notify')
+    await field(page, 'Email').fill('me@example.com')
+    await sendButton(page).click()
+    await waitOutTheReply(page)
+
+    await expect(status(page)).toContainText('Your sign-up may not have gone through')
+    await expect(fallbackLink(page)).toHaveText('admin@crivac.com')
+    await expect(field(page, 'Email')).toBeEditable()
+    await expect(field(page, 'Email')).toHaveValue('me@example.com')
+    await expect(sendButton(page)).toHaveText('Notify Me')
   })
 
   test('sends once on a double click', async ({ page }) => {
@@ -282,6 +356,49 @@ test.describe('with JavaScript off', () => {
       await expect(form.locator('button[type="submit"]')).toBeEnabled()
     })
   }
+
+  const redirect = 'https://web3forms.com/success'
+  for (const [path, typedIn, expected] of [
+    [
+      '/contact',
+      {
+        'First Name': 'Ada',
+        'Last Name': 'Lovelace',
+        Email: 'me@example.com',
+        Subject: 'A question',
+        Message: 'Does Clipso sync between Macs?',
+      },
+      {
+        from_name: 'Crivac.com Contact Form',
+        redirect,
+        firstName: 'Ada',
+        lastName: 'Lovelace',
+        email: 'me@example.com',
+        subject: 'A question',
+        message: 'Does Clipso sync between Macs?',
+      },
+    ],
+    [
+      '/dev-notify',
+      { Email: 'me@example.com' },
+      { subject: 'Notify me: QuickRoute', redirect, email: 'me@example.com' },
+    ],
+  ] as const) {
+    test(`${path} posts what was typed`, async ({ page }) => {
+      await page.goto(path)
+      const key = await page.locator('input[name="access_key"]').getAttribute('value')
+      for (const [label, value] of Object.entries(typedIn)) await field(page, label).fill(value)
+      await sendButton(page).click()
+
+      await expect.poll(() => sent.length).toBe(1)
+      expect(sent[0].url()).toBe(endpoint)
+      const { access_key, ...posted } = Object.fromEntries(
+        new URLSearchParams(sent[0].postData() ?? '')
+      )
+      expect(Boolean(key) && access_key === key).toBe(true)
+      expect(posted).toEqual(expected)
+    })
+  }
 })
 
 test.describe('the header', () => {
@@ -312,6 +429,23 @@ test('the privacy page says where the forms go and how to reach me', async ({ pa
   await expect(main).toContainText('Web3Forms')
   await expect(main.locator('a[href="mailto:admin@crivac.com"]').first()).toBeVisible()
   await expect(main.locator('a[href="/quickroute/privacy"]')).toBeVisible()
+})
+
+test('the privacy page says what the services keep', async ({ page }) => {
+  await page.goto('/privacy')
+  const main = page.getByRole('main')
+  for (const claim of [
+    'also keeps a copy',
+    'Read the Web3Forms privacy policy.',
+    'your IP address, browser details, the time and the page you came from',
+    'your IP address and email address to spam-checking services',
+    'web address (URL) of the page you asked for, your IP address and browser details',
+    'kept for up to 7 days',
+    'the email in my inbox and the copy Web3Forms keeps',
+  ]) {
+    await expect(main).toContainText(claim)
+  }
+  await expect(main.locator('a[href="https://web3forms.com/privacy"]')).toBeVisible()
 })
 
 test('the contact page has one heading and at most one gradient button', async ({ page }) => {

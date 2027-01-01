@@ -11,6 +11,8 @@ export async function sendForm(
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ access_key: accessKey, ...fields }),
+      // Covers reading the reply too. Without it a stalled request leaves the form locked.
+      signal: AbortSignal.timeout(15_000),
     })
     const result = await response.json()
     return { ok: result?.success === true }

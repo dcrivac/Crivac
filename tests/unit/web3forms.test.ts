@@ -9,7 +9,20 @@ const send = (fetch: ReturnType<typeof vi.fn>) => {
   return sendForm('fake-key', { email: 'me@example.com', subject: 'Hello' })
 }
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+// AbortSignal.timeout runs on a native timer that fake timers cannot move, so stand in for it.
+function fakeTimeout() {
+  const controller = new AbortController()
+  const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(controller.signal)
+  return { timeout, expire: () => controller.abort(new DOMException('', 'TimeoutError')) }
+}
+
+const untilAborted = (signal?: AbortSignal | null) =>
+  new Promise<never>((_, reject) => signal?.addEventListener('abort', () => reject(signal.reason)))
 
 describe('sendForm', () => {
   it('posts JSON to Web3Forms with the access key and the fields', async () => {
@@ -44,6 +57,25 @@ describe('sendForm', () => {
     expect(await send(vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))).toEqual({
       ok: false,
     })
+  })
+
+  it('gives up when no reply comes within 15 seconds', async () => {
+    const { timeout, expire } = fakeTimeout()
+    const result = send(vi.fn((_url, init: RequestInit) => untilAborted(init.signal)))
+    expect(timeout).toHaveBeenCalledWith(15_000)
+    expire()
+    expect(await result).toEqual({ ok: false })
+  })
+
+  it('gives up when the reply starts but never finishes', async () => {
+    const { timeout, expire } = fakeTimeout()
+    const result = send(
+      vi.fn(async (_url, init: RequestInit) => ({ json: () => untilAborted(init.signal) }))
+    )
+    expect(timeout).toHaveBeenCalledWith(15_000)
+    await Promise.resolve()
+    expire()
+    expect(await result).toEqual({ ok: false })
   })
 
   it('is not ok when the reply is not JSON', async () => {

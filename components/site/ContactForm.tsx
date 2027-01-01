@@ -104,8 +104,8 @@ export function ContactForm({ accessKey }: { accessKey: string }) {
             text: "Thank you for reaching out. I'll get back to you soon.",
           }}
           failed={{
-            title: 'Failed to send message',
-            text: 'Please try again or contact me directly via email.',
+            title: 'Your message may not have sent',
+            text: 'No confirmation came back. Please try again or contact me directly via email.',
           }}
         />
       </div>

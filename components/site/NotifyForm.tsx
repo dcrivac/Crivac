@@ -43,8 +43,8 @@ export function NotifyForm({ accessKey, appName }: { accessKey: string; appName:
           state={state}
           sent={{ title: "You're on the list", text: `I'll email you when ${appName} is ready.` }}
           failed={{
-            title: 'Could not sign you up',
-            text: 'Please try again or email me to ask.',
+            title: 'Your sign-up may not have gone through',
+            text: 'No confirmation came back. Please try again or email me to ask.',
           }}
         />
       </div>
