@@ -101,7 +101,7 @@ export function BrandButton({
 
 /* FormParts.tsx. React 18 passes a ref on only through forwardRef, and react-hook-form needs it */
 export const FormField = React.forwardRef<any, any>(function FormField(
-  { label, error, id, multiline = false, className, ...props },
+  { label, error, id, multiline = false, className, onChange, ...props },
   ref
 ) {
   const auto = React.useId()
@@ -113,15 +113,18 @@ export const FormField = React.forwardRef<any, any>(function FormField(
     className
   )
   const aria = error ? { 'aria-invalid': true, 'aria-describedby': `${fid}-error` } : {}
+  // React skips onChange when a paste or autofill matches what a reset cleared. onInput always runs.
+  // A field with a `value` keeps onChange, because React warns without it.
+  const changes = props.value === undefined ? { onInput: onChange } : { onChange }
   return (
     <div>
       <label htmlFor={fid} className="mb-2 block text-sm text-gray-300">
         {label}
       </label>
       {multiline ? (
-        <Textarea ref={ref} id={fid} rows={5} className={field} {...aria} {...props} />
+        <Textarea ref={ref} id={fid} rows={5} className={field} {...aria} {...changes} {...props} />
       ) : (
-        <Input ref={ref} id={fid} className={field} {...aria} {...props} />
+        <Input ref={ref} id={fid} className={field} {...aria} {...changes} {...props} />
       )}
       {error && (
         <p id={`${fid}-error`} className="mt-1 text-sm text-red-400">

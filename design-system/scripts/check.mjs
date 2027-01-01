@@ -903,6 +903,16 @@ async function notifyFormWorks() {
   expect('typing takes the message away', await shown(), 0)
   await press()
   expect('the next address is checked', await email.getAttribute('aria-invalid'), 'true')
+  await email.fill('david@example.com')
+  await press()
+  await page.waitForTimeout(100)
+  await finish(true)
+  await email.focus()
+  await page.keyboard.insertText('david@example.com') // all at once, as a paste or autofill does
+  expect('pasting the same address takes the message away', await shown(), 0)
+  await email.press('Enter')
+  await page.waitForTimeout(100)
+  expect('the same address is sent once more', (await sent()).length, 4)
   report('The notify form checks, sends once and shows the result', problems)
   await browser.close()
 }
@@ -984,6 +994,35 @@ async function fieldsTakeRefs() {
   await browser.close()
 }
 
+// Resetting a form empties its fields without React noticing, so the same text again is no change to it
+async function fieldsReportSameText() {
+  const { browser, context } = await open()
+  const page = await context.newPage()
+  await page.goto(previewUrl('FormField'))
+  await page.evaluate(() => {
+    const { Crivac, React, ReactDOM } = window
+    window.heard = []
+    const onChange = (event) => window.heard.push(event.target.value)
+    const field = (multiline) =>
+      React.createElement(Crivac.FormField, { key: multiline, label: 'Name', multiline, onChange })
+    const form = document.body.appendChild(document.createElement('form'))
+    ReactDOM.createRoot(form).render([field(false), field(true)])
+  })
+  const problems = []
+  for (const tag of ['input', 'textarea']) {
+    const field = page.locator(`body > form ${tag}`)
+    for (let i = 0; i < 2; i++) {
+      await field.focus()
+      await page.keyboard.insertText('Ada')
+      await field.evaluate((element) => element.form.reset())
+    }
+    const heard = (await page.evaluate(() => window.heard.splice(0))).join()
+    if (heard !== 'Ada,Ada') problems.push(`${tag}: expected Ada,Ada, got ${heard}`)
+  }
+  report('Form fields report the same text after a reset', problems)
+  await browser.close()
+}
+
 const only = process.argv[2]
 const comparisons = [
   ...blocks.flatMap((block) =>
@@ -1002,6 +1041,7 @@ const jobs = [
   ['NotifyForm', notifyFormWorks],
   ['BrandButton', hoverStaysStill],
   ['FormField', fieldsTakeRefs],
+  ['FormField', fieldsReportSameText],
   [
     'Hero',
     async () =>

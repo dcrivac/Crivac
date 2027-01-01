@@ -23,7 +23,7 @@ type FieldProps = Omit<ComponentPropsWithoutRef<'input'>, 'ref'> & {
 }
 
 export const FormField = forwardRef<HTMLInputElement | HTMLTextAreaElement, FieldProps>(
-  ({ label, error, multiline = false, ...props }, ref) => {
+  ({ label, error, multiline = false, onChange, ...props }, ref) => {
     const id = useId()
     const shared = {
       id,
@@ -34,6 +34,8 @@ export const FormField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Fiel
       ),
       'aria-invalid': error ? true : undefined,
       'aria-describedby': error ? `${id}-error` : undefined,
+      // React skips onChange when a paste or autofill matches what a reset cleared. onInput always runs.
+      onInput: onChange as FormEventHandler<HTMLElement> | undefined,
     }
     return (
       <div>
@@ -96,7 +98,7 @@ export function useSend(accessKey: string) {
       method: 'post',
       action: web3formsUrl,
       noValidate: mounted,
-      onChange: () => setState((now) => (now === 'sent' ? 'idle' : now)),
+      onInput: () => setState((now) => (now === 'sent' ? 'idle' : now)),
     },
   }
 }

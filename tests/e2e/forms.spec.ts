@@ -345,6 +345,33 @@ for (const [path, title, error] of [
     await expect(page.getByText(error)).toBeVisible()
     expect(sent).toHaveLength(1)
   })
+
+  for (const how of ['the button', 'Enter'] as const) {
+    test(`${path} sends the same words again after a paste, with ${how}`, async ({ page }) => {
+      test.skip(path !== '/contact' && !notifyApp, noNotifyApp)
+      await open(page, path)
+      const words = path === '/contact' ? typed : { Email: 'me@example.com' }
+      // Like a paste or autofill, this puts the text in all at once.
+      const paste = async () => {
+        for (const [label, value] of Object.entries(words)) {
+          await field(page, label).focus()
+          await page.keyboard.insertText(value)
+        }
+      }
+      const send = () =>
+        how === 'Enter' ? field(page, 'Email').press('Enter') : sendButton(page).click()
+      await paste()
+      await send()
+      await expect(status(page)).toContainText(title)
+
+      await paste()
+      await expect(status(page)).toBeEmpty()
+      await send()
+      await expect(status(page)).toContainText(title)
+      expect(sent).toHaveLength(2)
+      expect(await postedFields(page, sent[1])).toEqual(await postedFields(page, sent[0]))
+    })
+  }
 }
 
 for (const path of ['/contact', notifyPath]) {
