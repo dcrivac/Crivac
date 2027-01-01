@@ -186,7 +186,7 @@ export function NotifyForm({ appName, onSend, className }: any) {
   const busy = React.useRef(false)
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (busy.current) return
+    if (busy.current || state === 'sent') return
     const email = field.current!.value.trim()
     const problem = emailError(email)
     tried.current = true
@@ -221,6 +221,7 @@ export function NotifyForm({ appName, onSend, className }: any) {
         readOnly={sending}
         error={error}
         onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+          if (state === 'sent') setState('idle')
           if (tried.current) setError(emailError(event.target.value.trim()))
         }}
       />
@@ -241,38 +242,18 @@ export function NotifyForm({ appName, onSend, className }: any) {
   )
 }
 
-/* IconLink.astro is `glass`. The site does not use the other three now */
-const iconLink = {
-  glass: [
-    'h-12 w-12 rounded-full bg-white/10 backdrop-blur-sm hover:bg-emerald-500/20 hover:shadow-[0_0_20px_rgba(16,185,129,0.5)] motion-safe:hover:scale-115 motion-safe:hover:rotate-5 motion-safe:active:scale-95',
-    'h-5 w-5',
-  ],
-  square: [
-    'h-12 w-12 rounded-lg bg-white/10 hover:bg-emerald-500 hover:text-black motion-safe:hover:scale-110 motion-safe:active:scale-95',
-    'h-5 w-5',
-  ],
-  overlay: [
-    'h-10 w-10 rounded-full bg-black/70 hover:bg-emerald-500 hover:text-black motion-safe:hover:scale-110 motion-safe:active:scale-95',
-    'h-5 w-5',
-  ],
-  'overlay-sm': [
-    'h-8 w-8 rounded-full bg-black/70 hover:bg-emerald-500 hover:text-black',
-    'h-4 w-4',
-  ],
-}
-export function IconLink({ icon: Icon, label, variant = 'glass', className, ...props }: any) {
-  const [box, glyph] = iconLink[variant as keyof typeof iconLink]
+/* IconLink.astro */
+export function IconLink({ icon: Icon, label, className, ...props }: any) {
   return (
     <a
       aria-label={label}
       className={cn(
-        'focus-visible:outline-ring/50 flex items-center justify-center text-white transition-all duration-300 focus-visible:outline-3',
-        box,
+        'focus-visible:outline-ring/50 flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-sm transition-all duration-300 hover:bg-emerald-500/20 hover:shadow-[0_0_20px_rgba(16,185,129,0.5)] focus-visible:outline-3 motion-safe:hover:scale-115 motion-safe:hover:rotate-5 motion-safe:active:scale-95',
         className
       )}
       {...props}
     >
-      <Icon className={glyph} aria-hidden="true" />
+      <Icon className="h-5 w-5" aria-hidden="true" />
     </a>
   )
 }
@@ -308,7 +289,7 @@ export function TechChip({ as: Tag = 'span', variant = 'pill', children, classNa
 export function SectionHeading({ title, lead, accent = 'emerald', id, as: Heading = 'h2' }: any) {
   return (
     <div className="mb-16 text-center">
-      <Heading id={id} className="mb-6 text-4xl font-normal text-white md:text-5xl">
+      <Heading id={id} className="mb-6 text-4xl font-normal text-balance text-white md:text-5xl">
         {title}
       </Heading>
       <div
@@ -333,7 +314,14 @@ export function AppPageHeader({
 }: any) {
   return (
     <div className={cn('mx-auto max-w-5xl px-6 pt-28 pb-16', className)}>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+      <a
+        href="/#apps"
+        className="focus-visible:outline-ring/50 inline-flex items-center gap-2 rounded-sm py-1 text-gray-400 transition-colors duration-200 hover:text-white focus-visible:outline-3 focus-visible:outline-offset-4"
+      >
+        <ArrowDown className="h-4 w-4 rotate-90" aria-hidden="true" />
+        Apps
+      </a>
+      <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
         <h1 className="text-4xl font-normal text-white md:text-5xl">{name}</h1>
         <StatusBadge status={word} />
       </div>
@@ -343,6 +331,34 @@ export function AppPageHeader({
         {platforms.length > 0 && <p className="text-gray-400">{platforms.join(' · ')}</p>}
       </div>
     </div>
+  )
+}
+
+/* AppPicture.astro */
+export function AppPicture({ src, name, alt, width, height, caption }: any) {
+  return (
+    <figure className="group relative">
+      <img
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        loading="lazy"
+        decoding="async"
+        className="h-auto w-full rounded-xl border border-white/10"
+      />
+      <div className="mt-3 flex justify-between gap-4 text-sm text-gray-400">
+        {caption && <figcaption className="text-balance">{caption}</figcaption>}
+        {/* Small text in a wide picture can't be read on a phone. Its ::after covers the picture. */}
+        <a
+          href={src}
+          aria-label={`View Full Size: ${name}`}
+          className="focus-visible:after:outline-ring/50 ml-auto shrink-0 underline-offset-4 outline-none group-hover:text-white group-hover:underline after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-3 focus-visible:after:outline-offset-4"
+        >
+          View Full Size
+        </a>
+      </div>
+    </figure>
   )
 }
 
@@ -418,17 +434,18 @@ export function SkillCard({ title, note, skills = [], accent = 'emerald' }: any)
 
 /* AppCard.astro */
 const glow =
-  'duration-500 hover:border-emerald-500/50 hover:shadow-[0_0_30px_rgba(16,185,129,0.3)] motion-safe:hover:-translate-y-[8px]'
+  'duration-500 group-hover:border-emerald-500/50 group-hover:shadow-[0_0_30px_rgba(16,185,129,0.3)] motion-safe:group-hover:-translate-y-[8px]'
 const projectCard = {
   lead: `bg-black/50 lg:flex-row ${glow}`,
   featured: `bg-gray-900/50 ${glow}`,
-  compact: 'bg-black/30 duration-300 hover:border-white/30',
+  compact: 'bg-black/30 duration-300 group-hover:border-white/30',
 }
 const projectTitle = {
   lead: ['h2', 'text-3xl'],
   featured: ['h3', 'text-xl'],
-  compact: ['h4', 'text-lg'],
+  compact: ['h3', 'text-lg'],
 }
+const projectKeep = { top: 'object-top', 'top-left': 'object-left-top' }
 const projectText = {
   lead: 'mb-4 text-lg',
   featured: 'mb-4 leading-relaxed',
@@ -443,6 +460,7 @@ export function ProjectCard({
   image,
   imageAlt = '',
   caption,
+  keep,
   technologies = [],
   status: word,
 }: any) {
@@ -451,85 +469,92 @@ export function ProjectCard({
   const lead = kind === 'lead'
   const [Title, size] = projectTitle[kind] as [any, string]
   return (
-    <Card className={cn('group relative h-full border-white/10 transition-all', projectCard[kind])}>
-      {image && (
-        <div
-          className={cn(
-            'flex flex-col overflow-hidden rounded-t-[calc(var(--radius-xl)-1px)]',
-            compact ? 'h-48' : 'h-64',
-            lead &&
-              'lg:h-auto lg:w-3/5 lg:shrink-0 lg:rounded-l-[calc(var(--radius-xl)-1px)] lg:rounded-tr-none'
-          )}
-        >
+    // The wrapper stays still while the card lifts, so the cursor can't fall off the card's edge.
+    <div className="group h-full">
+      <Card className={cn('relative h-full border-white/10 transition-all', projectCard[kind])}>
+        {image && (
           <div
             className={cn(
-              'relative min-h-0 flex-1 overflow-hidden',
-              lead && 'lg:aspect-2/1 lg:flex-auto'
+              'flex flex-col overflow-hidden rounded-t-[calc(var(--radius-xl)-1px)]',
+              lead &&
+                'lg:w-3/5 lg:shrink-0 lg:rounded-l-[calc(var(--radius-xl)-1px)] lg:rounded-tr-none',
+              kind === 'featured' && 'lg:h-64'
             )}
           >
-            <img
-              src={image}
-              alt={imageAlt}
-              loading="lazy"
-              decoding="async"
-              className={cn(
-                'absolute inset-0 h-full w-full object-cover transition-transform',
-                compact
-                  ? 'duration-300 motion-safe:group-hover:scale-105'
-                  : 'duration-500 motion-safe:group-hover:scale-110'
-              )}
-            />
             <div
-              data-scrim
-              className="absolute inset-0 bg-black/10 transition-colors duration-300 group-hover:bg-transparent"
-            />
+              className={cn(
+                'relative aspect-2/1 overflow-hidden',
+                lead && 'lg:grow',
+                kind === 'featured' && 'lg:aspect-auto lg:min-h-0 lg:flex-1'
+              )}
+            >
+              <img
+                src={image}
+                alt={imageAlt}
+                loading="lazy"
+                decoding="async"
+                className={cn(
+                  'absolute inset-0 h-full w-full object-cover transition-transform motion-safe:group-hover:scale-103',
+                  compact ? 'duration-300' : 'duration-500',
+                  projectKeep[keep as keyof typeof projectKeep]
+                )}
+              />
+              <div
+                data-scrim
+                className="absolute inset-0 bg-black/10 transition-colors duration-300 group-hover:bg-transparent"
+              />
+            </div>
+            {caption && (
+              <p className={cn('bg-black py-1 text-xs text-gray-300', compact ? 'px-4' : 'px-6')}>
+                {caption}
+              </p>
+            )}
           </div>
-          {caption && (
-            <p className={cn('bg-black py-1 text-xs text-gray-300', compact ? 'px-4' : 'px-6')}>
-              {caption}
+        )}
+        <div className={cn(compact ? 'p-4' : 'p-6', lead && 'lg:self-center')}>
+          <div className={cn('flex flex-wrap items-center', compact ? 'mb-2 gap-2' : 'mb-3 gap-3')}>
+            <Title
+              className={cn(
+                'font-normal text-white transition-colors duration-300 group-hover:text-emerald-400',
+                size
+              )}
+            >
+              {/* Its ::after covers the card, so the whole card is the link. Its ::before covers the gap under a lifted card. */}
+              <a
+                href={href}
+                className={cn(
+                  'focus-visible:after:outline-ring outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-3 focus-visible:after:-outline-offset-3',
+                  !compact &&
+                    'motion-safe:before:absolute motion-safe:before:inset-x-0 motion-safe:before:top-full motion-safe:group-hover:before:h-[9px]'
+                )}
+              >
+                {title}
+              </a>
+            </Title>
+            {word && <StatusBadge status={word} />}
+          </div>
+          <p className={cn('text-gray-400', projectText[kind])}>{description}</p>
+          {lead && detail && <p className="mb-4 leading-relaxed text-gray-400">{detail}</p>}
+          {technologies.length > 0 && (
+            <ul className={cn('flex flex-wrap', compact ? 'gap-1' : 'gap-2')}>
+              {technologies.slice(0, 3).map((t: string) => (
+                <TechChip key={t} as="li" variant={compact ? 'tag' : 'pill'}>
+                  {t}
+                </TechChip>
+              ))}
+            </ul>
+          )}
+          {lead && (
+            <p
+              aria-hidden="true"
+              className="mt-6 text-emerald-400 underline-offset-4 group-hover:underline"
+            >
+              Learn More
             </p>
           )}
         </div>
-      )}
-      <div className={cn(compact ? 'p-4' : 'p-6', lead && 'lg:self-center')}>
-        <div className={cn('flex flex-wrap items-center', compact ? 'mb-2 gap-2' : 'mb-3 gap-3')}>
-          <Title
-            className={cn(
-              'font-normal text-white transition-colors duration-300 group-hover:text-emerald-400',
-              size
-            )}
-          >
-            {/* Its ::after covers the card, so the whole card is the link. */}
-            <a
-              href={href}
-              className="focus-visible:after:outline-ring outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-3 focus-visible:after:-outline-offset-3"
-            >
-              {title}
-            </a>
-          </Title>
-          {word && <StatusBadge status={word} />}
-        </div>
-        <p className={cn('text-gray-400', projectText[kind])}>{description}</p>
-        {lead && detail && <p className="mb-4 leading-relaxed text-gray-400">{detail}</p>}
-        {technologies.length > 0 && (
-          <ul className={cn('flex flex-wrap', compact ? 'gap-1' : 'gap-2')}>
-            {technologies.slice(0, 3).map((t: string) => (
-              <TechChip key={t} as="li" variant={compact ? 'tag' : 'pill'}>
-                {t}
-              </TechChip>
-            ))}
-          </ul>
-        )}
-        {lead && (
-          <p
-            aria-hidden="true"
-            className="mt-6 text-emerald-400 underline-offset-4 group-hover:underline"
-          >
-            Learn More
-          </p>
-        )}
-      </div>
-    </Card>
+      </Card>
+    </div>
   )
 }
 

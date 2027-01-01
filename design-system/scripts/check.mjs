@@ -14,14 +14,11 @@ const report = (name, problems) => {
     `${problems.length ? 'FAIL' : 'ok  '} ${name}${problems.map((p) => `\n       ${p}`).join('')}`
   )
 }
-// Differences that David has not decided on yet, by subject. Each is stored with both values, and anything
-// else fails: a new difference, a changed one, and one that is gone and should no longer be listed.
-const undecided = new Map()
-
 const props = [
   'color',
   'backgroundColor',
   'backgroundImage',
+  'backgroundClip',
   'backdropFilter',
   'borderTopColor',
   'borderTopWidth',
@@ -51,6 +48,8 @@ const props = [
   'left',
   'zIndex',
   'flexDirection',
+  'justifyContent',
+  'alignItems',
   'alignSelf',
   'textAlign',
   'maxWidth',
@@ -140,7 +139,9 @@ const look = (locator, { names = props, deep = false, drop } = {}) =>
       const visit = (element, label) => {
         const inside = childrenOf(element)
         const svg = element instanceof SVGElement
-        const after = getComputedStyle(element, '::after').content
+        const drawn = ['::before', '::after'].filter(
+          (pseudo) => getComputedStyle(element, pseudo).content !== 'none'
+        )
         nodes.push({
           label,
           facts: {
@@ -150,7 +151,7 @@ const look = (locator, { names = props, deep = false, drop } = {}) =>
             ...(svg ? { drawing: element.innerHTML } : {}),
             ...(deep && !svg ? { children: inside.length, text: textOf(element) } : {}),
             ...styles(element),
-            ...(after === 'none' ? {} : styles(element, '::after')),
+            ...Object.assign({}, ...drawn.map((pseudo) => styles(element, pseudo))),
             ...(element.placeholder ? styles(element, '::placeholder') : {}),
           },
         })
@@ -185,21 +186,6 @@ function differences(theirs, ours) {
 }
 const inWords = ({ key, site, ours }) => `${key}: site ${site}, design system ${ours}`
 
-// Splits what was found from what is stored as undecided, which must be there exactly
-function settle(name, found, known = {}) {
-  const problems = found.filter(({ key }) => !(key in known)).map(inWords)
-  for (const [key, [subject, site, ours]] of Object.entries(known)) {
-    const now = found.find((f) => f.key === key)
-    if (now && String(now.site) === site && String(now.ours) === ours)
-      undecided.set(subject, [...(undecided.get(subject) ?? []), [name, inWords(now)]])
-    else
-      problems.push(
-        `${now ? inWords(now) : `${key}: no longer differs`}. Undecided was: site ${site}, design system ${ours}`
-      )
-  }
-  report(name, problems)
-}
-
 // The form service never gets a request: the site's form is answered here, and browser.mjs blocks other hosts
 const answer = (success) => (site) =>
   site.route('https://api.web3forms.com/**', async (route) => {
@@ -227,15 +213,6 @@ const sendContact = (p) =>
   })
 const scrollDown = (p) => p.evaluate(() => scrollTo({ top: 400, behavior: 'instant' }))
 
-const pictures = 'Card picture sizes and crops'
-const levels = 'Smaller headings on small cards'
-const titles = 'Section titles in even lines'
-const iconStyles = 'Icon links in glass only'
-const fullSize = 'View Full Size link'
-const backLink = 'Apps back link'
-const leftHeadings = 'Left-aligned headings on app pages'
-const steady = 'Steady card hover'
-
 // The facts the site shows, so cards are compared with the same words
 const data = fs.readFileSync(path.join(siteFolder, 'src/data/apps.ts'), 'utf8')
 const { apps } = await import(
@@ -252,37 +229,9 @@ const cardProps = (app) => {
     image: picture?.src,
     imageAlt: picture?.alt,
     caption: picture?.caption,
+    keep: picture?.keep,
     technologies: app.technologies,
     status: app.status,
-  }
-}
-
-// How tall each picture is, where the two differ. The site keeps pictures 2:1, the design system sets a height.
-const pictureHeights = {
-  lead: { site: { 768: 362, 390: 173 }, ours: 224 },
-  featured: { site: { 768: 362, 390: 173 }, ours: 224 },
-  compact: { site: { 1280: 189.8, 768: 175.3, 390: 173 }, ours: 168 },
-}
-const captionHeight = 21
-const keeps = { top: '50% 0%', 'top-left': '0% 0%' }
-function cardUndecided({ placement, ...app }, width) {
-  const picture = app.card ?? app.images[0]
-  const strip = picture.caption ? captionHeight : 0
-  const { site, ours } = pictureHeights[placement]
-  const px = (n) => `${Math.round(n * 10) / 10}px`
-  const same = [pictures, px(site[width]), px(ours - strip)]
-  return {
-    ...(site[width] && {
-      'div > div:1 height': [pictures, px(site[width] + strip), px(ours)],
-      'div > div:1 > div height': same,
-      'div > div:1 > div aspectRatio': [pictures, '2 / 1', 'auto'],
-      'div > div:1 > div > img height': same,
-      'div > div:1 > div > div height': same,
-    }),
-    ...(picture.keep && {
-      'div > div:1 > div > img objectPosition': [pictures, keeps[picture.keep], '50% 50%'],
-    }),
-    ...(placement === 'compact' && { 'div > div:2 > div > h4 tag': [levels, 'h3', 'h4'] }),
   }
 }
 
@@ -291,8 +240,8 @@ const hoverFocus = ['hover', 'focus']
 
 // Each block is a part of the site, by selector, and the same part of the design system drawn by `draw` in a box
 // of the same width, with the site's own `words`. Everything inside is compared, at each width of `at`.
-// `parts` are hovered and focused. `before` readies the site's page, and `act` is done to both. `ignore` is for the
-// height of a whole block that holds an undecided difference: what adds up to it is compared one by one.
+// `parts` are hovered and focused. `before` readies the site's page, and `act` is done to both.
+// `ignore` is for what the page sets and not the part, such as the space below a picture in a stack.
 const blocks = [
   {
     name: 'Hero',
@@ -319,9 +268,20 @@ const blocks = [
       ),
     parts: {
       'gradient button': ['a:has-text("Get Clipso")', hoverFocus],
-      'icon link': ['a[aria-label=GitHub]', hoverFocus],
       arrow: ['a[href="#apps"]', hoverFocus],
     },
+  },
+  {
+    name: 'IconLink',
+    component: 'IconLink',
+    site: 'a[aria-label=GitHub]',
+    draw: ({ C, h }) =>
+      h(C.IconLink, {
+        icon: C.Icons.Github,
+        label: 'GitHub',
+        href: 'https://github.com/dcrivac',
+      }),
+    states: ['rest', ...hoverFocus],
   },
   {
     name: 'BrandButton outline',
@@ -376,7 +336,6 @@ const blocks = [
       path: `/apps/${slug}`,
       site: 'main > div:has(h1)',
       at: sizes,
-      drop: 'a[href="/#apps"]', // the back link, which partsNotInBoth looks for
       words: { action: 'a[data-variant]' },
       props: {
         name: app.name,
@@ -387,8 +346,7 @@ const blocks = [
       },
       draw: ({ C, h, props: { href, ...props }, words }) =>
         h(C.AppPageHeader, props, h(C.BrandButton, { href }, words.action)),
-      ignore: ['div height'],
-      known: () => ({ 'div > div:1 marginTop': [backLink, '21px', '0px'] }),
+      parts: { 'back link': ['a[href="/#apps"]', hoverFocus] },
     }
   }),
   ...[
@@ -404,12 +362,11 @@ const blocks = [
     words: { title: as, lead: `${as} ~ p` },
     props: { accent, as },
     draw: ({ C, h, props, words }) => h(C.SectionHeading, { ...props, ...words }),
-    known: () => ({ [`div > ${as} textWrap`]: [titles, 'balance', 'wrap'] }),
   })),
   ...apps.map((app) => ({
     name: `ProjectCard ${app.placement}, ${app.name}`,
     component: 'ProjectCard',
-    site: `[data-slot=card]:has(a[href="/apps/${app.slug}"])`,
+    site: `div:has(> [data-slot=card] a[href="/apps/${app.slug}"])`,
     at: sizes,
     fill: true,
     states: ['rest', 'hover'],
@@ -419,12 +376,23 @@ const blocks = [
       link: ['a', ['focus']],
       chip: ['ul li', ['hover']],
     },
-    ignore: [
-      'div height',
-      `div > div:2 > div > ${{ lead: 'h2', featured: 'h3', compact: 'h4' }[app.placement]} > a height::after`,
-    ],
-    known: (width) => cardUndecided(app, width),
   })),
+  // One alone in its row, one on a phone beside the points, and one with no caption
+  ...['pdftoexcel-pro', 'quickroute', 'blackjack'].map((slug) => {
+    const { src, ...image } = apps.find((a) => a.slug === slug).images[0]
+    return {
+      name: `AppPicture ${image.name}`,
+      component: 'AppPicture',
+      path: `/apps/${slug}`,
+      site: 'figure',
+      at: sizes,
+      states: ['rest', 'hover'],
+      props: { ...image, src: siteUrl + src },
+      draw: ({ C, h, props }) => h(C.AppPicture, props),
+      ignore: ['figure marginBottom'],
+      parts: { link: ['a', hoverFocus] },
+    }
+  }),
   {
     name: 'DetailsList',
     component: 'DetailsList',
@@ -492,6 +460,7 @@ const blocks = [
     site: `form div:has(> label:text-is("${label}"))`,
     props: { label, ...props },
     draw: ({ C, h, props }) => h(C.FormField, props),
+    at: sizes,
     within: 'space-y-6',
     parts: { field: ['input, textarea', ['focus']] },
   })),
@@ -507,6 +476,7 @@ const blocks = [
     path: '/apps/quickroute',
     before: answer(success),
     site: 'form',
+    at: sizes,
     drop: '[type=hidden], [name=botcheck]',
     act,
     props: { success },
@@ -529,6 +499,7 @@ const blocks = [
       await sendContact(site)
     },
     site: 'form [aria-live]',
+    at: sizes,
     words: { title: 'p', text: 'p + p' },
     props: { state },
     draw: ({ C, h, props: { state }, words }) => h(C.FormStatus, { state, [state]: words }),
@@ -625,17 +596,14 @@ async function matchesSite(block, width) {
       const expected = await look(find(theirs), options)
       await put(page, find(ours), state)
       const actual = await look(find(ours), options)
-      return differences(expected, actual).filter(({ key }) => !block.ignore?.includes(key))
+      return differences(expected, actual)
+        .filter(({ key }) => !block.ignore?.includes(key))
+        .map(inWords)
     }
-    for (const state of states)
-      settle(
-        `${where}, ${state}`,
-        await compare(state, (part) => part),
-        block.known?.(width, state)
-      )
+    for (const state of states) report(`${where}, ${state}`, await compare(state, (part) => part))
     for (const [part, [selector, partStates]] of Object.entries(width === 1280 ? parts : {}))
       for (const state of partStates)
-        settle(
+        report(
           `${name} ${part}, ${state}`,
           await compare(state, (block) => block.locator(selector).first())
         )
@@ -645,62 +613,77 @@ async function matchesSite(block, width) {
   }
 }
 
-// What the site has and the design system does not, or the other way round, which no block can line up
-async function partsNotInBoth() {
+// The site has one style of icon link, so the preview shows no other
+async function iconLinkStyles() {
   const { browser, context } = await open({ viewport: { width: 1280, height: 900 } })
-  const [home, app, page] = await Promise.all([0, 0, 0].map(() => context.newPage()))
-  await Promise.all([
-    home.goto(siteUrl),
-    app.goto(`${siteUrl}/apps/clipso`),
-    page.goto(previewUrl('AppPageHeader')),
-  ])
-  const ours = fs.readFileSync(path.join(project, 'components/bundle.js'), 'utf8')
-  const align = (p, selector) =>
-    p
-      .locator(selector)
-      .first()
-      .evaluate((e) => getComputedStyle(e).textAlign)
-  const looks = (p) =>
-    p
-      .locator('a[aria-label]:has(> svg):not([href="#apps"])')
-      .evaluateAll((links) => new Set(links.map((a) => a.className)).size)
-  const icons = await context.newPage()
-  const heading = await context.newPage()
-  await icons.goto(previewUrl('IconLink'))
-  await heading.goto(previewUrl('SectionHeading'))
-  await heading.locator('h2').waitFor()
-  const facts = [
-    {
-      key: 'icon link styles',
-      site: await looks(home),
-      ours: await looks(icons),
-    },
-    {
-      key: 'back links above the app name',
-      site: await app.locator('main > div:has(h1) > a[href="/#apps"]').count(),
-      ours: await page.locator('a[href="/#apps"]').count(),
-    },
-    {
-      key: '"View Full Size" under an app picture',
-      site: (await app.getByText('View Full Size').count()) ? 'yes' : 'no',
-      ours: ours.includes('View Full Size') ? 'yes' : 'no',
-    },
-    {
-      key: 'heading of a block on an app page',
-      site: await align(app, 'h2:text-is("What It Does")'),
-      ours: await align(heading, 'h2'),
-    },
-  ].filter((fact) => fact.site !== fact.ours)
-  settle('Parts that only one side has', facts, {
-    'icon link styles': [iconStyles, '1', '4'],
-    'back links above the app name': [backLink, '1', '0'],
-    '"View Full Size" under an app picture': [fullSize, 'yes', 'no'],
-    'heading of a block on an app page': [leftHeadings, 'start', 'center'],
-  })
+  const styles = async (url) => {
+    const page = await context.newPage()
+    await page.goto(url)
+    const links = page.locator('a[aria-label]:has(> svg):not([href="#apps"])')
+    await links.first().waitFor()
+    return links.evaluateAll((all) => new Set(all.map((a) => a.className)).size)
+  }
+  const [site, ours] = [await styles(siteUrl), await styles(previewUrl('IconLink'))]
+  report(
+    'IconLink has the styles the site uses',
+    site === ours ? [] : [inWords({ key: 'styles', site, ours })]
+  )
   await browser.close()
 }
 
-// A lifted card leaves a gap under it. With the cursor there, the site's card stays up.
+// Headings inside an app page have no part of their own: they are plain `heading-lg`, left-aligned, with no rule
+async function blockHeadings() {
+  const { type, color } = JSON.parse(fs.readFileSync(path.join(project, 'tokens.json'), 'utf8'))
+  const style = type.groups.flatMap((g) => g.styles).find(({ name }) => name === 'heading-lg')
+  const ours = {
+    fontSize: style.fontSize,
+    lineHeight: style.lineHeight,
+    fontWeight: String(style.fontWeight),
+    color: color.tokens.find(({ name }) => name === 'color-white').value.dark,
+    textAlign: 'start',
+    rule: 'none',
+  }
+  const { browser, context } = await open()
+  const page = await context.newPage()
+  const problems = []
+  for (const { slug } of apps) {
+    await page.goto(`${siteUrl}/apps/${slug}`)
+    for (const width of sizes) {
+      await page.setViewportSize({ width, height: 900 })
+      for (const title of ['What It Does', 'How It Works', 'Details']) {
+        const site = await page.locator(`h2:text-is("${title}")`).evaluate((heading, white) => {
+          const { fontSize, lineHeight, fontWeight, color, textAlign } = getComputedStyle(heading)
+          const probe = document.body.appendChild(document.createElement('i'))
+          probe.style.color = white
+          const isWhite = getComputedStyle(probe).color === color
+          probe.remove()
+          const rule = heading.parentElement.querySelector('[data-accent]') ? 'yes' : 'none'
+          return {
+            fontSize,
+            lineHeight,
+            fontWeight,
+            color: isWhite ? white : color,
+            textAlign,
+            rule,
+          }
+        }, ours.color)
+        for (const key of Object.keys(ours))
+          if (site[key] !== ours[key])
+            problems.push(
+              inWords({
+                key: `${slug}, ${width}px, ${title} ${key}`,
+                site: site[key],
+                ours: ours[key],
+              })
+            )
+      }
+    }
+  }
+  report('Block headings on app pages are heading-lg, left-aligned, with no rule', problems)
+  await browser.close()
+}
+
+// A lifted card leaves a gap under it. With the cursor there, the card stays up.
 async function cardHoverSteady() {
   const { browser, context } = await open({ viewport: { width: 1280, height: 900 } })
   const atTheEdge = async (url) => {
@@ -721,11 +704,11 @@ async function cardHoverSteady() {
     }
     return lifts.slice(-10).every((lift) => lift === -8) ? 'stays up' : 'drops'
   }
-  const key = 'card with the cursor at its bottom edge'
   const [site, ours] = [await atTheEdge(siteUrl), await atTheEdge(previewUrl('ProjectCard'))]
-  settle('ProjectCard hover at the edge', site === ours ? [] : [{ key, site, ours }], {
-    [key]: [steady, 'stays up', 'drops'],
-  })
+  report('ProjectCard stays up with the cursor at its bottom edge', [
+    ...(site === 'stays up' ? [] : [`site: ${site}`]),
+    ...(ours === 'stays up' ? [] : [`design system: ${ours}`]),
+  ])
   await browser.close()
 }
 
@@ -909,6 +892,17 @@ async function notifyFormWorks() {
   await finish(true)
   expect('success is shown', await result.getByText("You're on the list").count(), 1)
   expect('success clears the field', await email.inputValue(), '')
+  await press()
+  await email.press('Enter')
+  await page.waitForTimeout(100)
+  const shown = () => result.getByText("You're on the list").count()
+  expect('another press keeps the message', await shown(), 1)
+  expect('another press shows no error', await email.getAttribute('aria-invalid'), null)
+  expect('another press sends nothing', (await sent()).length, 2)
+  await email.fill('david@')
+  expect('typing takes the message away', await shown(), 0)
+  await press()
+  expect('the next address is checked', await email.getAttribute('aria-invalid'), 'true')
   report('The notify form checks, sends once and shows the result', problems)
   await browser.close()
 }
@@ -991,17 +985,21 @@ async function fieldsTakeRefs() {
 }
 
 const only = process.argv[2]
-const jobs = [
+const comparisons = [
   ...blocks.flatMap((block) =>
     (block.at ?? [1280]).map((width) => [block.component, () => matchesSite(block, width)])
   ),
-  ...components.map((component) => [component, () => previewOpens(component)]),
   ['ProjectCard', cardHoverSteady],
-  ['IconLink', partsNotInBoth],
+  ['IconLink', iconLinkStyles],
+  ['SectionHeading', blockHeadings],
+  ['Reveal', revealMatches],
+]
+const jobs = [
+  ...comparisons,
+  ...components.map((component) => [component, () => previewOpens(component)]),
   ['FeatureCard', followsTokens],
   ['NavBar', menuWorks],
   ['NotifyForm', notifyFormWorks],
-  ['Reveal', revealMatches],
   ['BrandButton', hoverStaysStill],
   ['FormField', fieldsTakeRefs],
   [
@@ -1035,11 +1033,8 @@ await Promise.all(
   })
 )
 
-for (const [subject, found] of undecided) {
-  const [[name, first]] = found
-  const more = found.length > 1 ? ` (and ${found.length - 1} more)` : ''
-  console.log(`wait ${subject}${more}\n       ${name}, ${first}`)
-}
-console.log(failed ? `\n${failed} failed` : '\nNothing new differs from the site')
-if (undecided.size) console.log(`${undecided.size} subjects still differ and wait for a decision`)
-process.exit(failed ? 1 : 0)
+const compared = !only || comparisons.some(([component]) => component === only)
+if (!compared) console.log(`\nNothing compares ${only} with the site on its own`)
+if (failed) console.log(`\n${failed} failed`)
+else if (compared) console.log('\nNothing differs from the site')
+process.exit(failed || !compared ? 1 : 0)

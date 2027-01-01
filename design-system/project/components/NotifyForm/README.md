@@ -6,4 +6,5 @@ Provide `appName`, and `onSend`, which gets the address and returns whether it w
 - It is a `FormField`, a full-width `solid` button and a `FormStatus`, `space-4` apart.
 - A wrong address shows its error under the field and moves the cursor there. Pressing twice sends once.
 - When it fails, the address stays in the field.
+- Once sent, the message stays until the address changes. Pressing again does nothing.
 - Ask for nothing but the address.

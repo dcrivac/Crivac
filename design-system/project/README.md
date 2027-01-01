@@ -72,7 +72,7 @@ The gaps recorded in the first version are fixed on the live site. One is left i
 - One family: the reader's own system font, from the `sans` stack. That is San Francisco on Apple devices. There is no web font to load.
 - Size does the work, not weight. Everything is regular (400) except buttons and the name in the nav bar (500). Never use bold.
 - The root size is 14px, so `body` is 14px and `small` is 12.25px. Do not go below `caption`.
-- Centre section titles and leads. Left-align everything inside cards, except skill cards.
+- Centre section titles and leads. Inside an app page, block headings are `heading-lg`, left-aligned, with no rule. Left-align everything inside cards, except skill cards.
 
 ## Space and layout
 
@@ -88,7 +88,7 @@ The gaps recorded in the first version are fixed on the live site. One is left i
 ## Motion
 
 - Blocks enter once, sliding 30px up over 0.8 seconds, each sibling 0.1 seconds later. Use `Reveal`. With JavaScript off they are simply there.
-- Hover changes take 0.3 seconds. Lead and featured project cards lift 8px and take 0.5.
+- Hover changes take 0.3 seconds. Lead and featured project cards lift 8px and take 0.5. Their pictures, and those on compact cards, grow 3%.
 - Buttons grow 2% on hover and shrink 2% on press. Icon links grow 15%. It is all plain CSS; only the hero and the base `Button` use a motion library.
 - Only the hero moves on its own: shimmer, particles and arrow.
 - With Reduce Motion on, nothing moves.
@@ -96,7 +96,7 @@ The gaps recorded in the first version are fixed on the live site. One is left i
 ## Icons
 
 - Use [Lucide](https://lucide.dev) at its default 2px stroke. Eleven are in the bundle as `Icons`. The site uses six: ArrowDown, Github, Loader2, Mail, Menu and X.
-- Draw them at 21px in the menu button and the scroll arrow, 17.5px in icon links and 14px in a loading button.
+- Draw them at 21px in the menu button and the scroll arrow, 17.5px in icon links and 14px in a loading button and the link back to "Apps".
 - Icons are `color-white` inside a link and take the label's color in a button. In a feature card they are 28px in `color-emerald-400`.
 - Never use emoji or drawn illustrations as icons.
 

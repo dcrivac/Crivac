@@ -21,6 +21,7 @@ const names = [
   'FeatureCard',
   'SkillCard',
   'ProjectCard',
+  'AppPicture',
   'DetailsList',
   'StatusBadge',
   'TechChip',
@@ -96,6 +97,13 @@ let css = (await postcss([tailwind({ optimize: false })]).process(source, { from
 
 const tokens = JSON.parse(fs.readFileSync(path.join(project, 'tokens.json'), 'utf8'))
 const has = new Set(Object.values(tokens).flatMap((f) => f?.tokens?.map((t) => t.name) ?? []))
+
+// A nested `&` can't match ::after, so colors wrapped like this would be lost there. Browsers that read nested
+// CSS all have color-mix, so the wrapper isn't needed.
+css = css.replace(
+  /@supports \(color: color-mix\(in lab, red, red\)\) \{\s*& \{\s*([^{}]*?)\s*\}\s*\}/g,
+  '$1'
+)
 
 // Colors, alpha steps, spacing and radii read the tokens, so an edit to a token reaches the components
 css = css

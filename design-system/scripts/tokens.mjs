@@ -105,7 +105,7 @@ A('black', 20, 'The old hover scrim on a featured project image. Not used now.')
 A('black', 30, 'Fill of a compact project card on color-gray-900.')
 A('black', 40, 'The old scrim over project images. Not used now: use black-a10.')
 A('black', 50, 'Fill of the lead project card on color-gray-900, and of feature cards.')
-A('black', 70, 'Fill of the overlay icon links. Not used on the site now.')
+A('black', 70, 'Fill of the old icon links over project images. Not used now.')
 A('black', 80, 'Nav bar once the page has scrolled or its menu is open, with a 12px backdrop blur.')
 A(
   'gray-900',
@@ -212,19 +212,16 @@ const spacing = [
     'Form card padding, button side padding, gap between large cards, gap between nav links. Also app tagline to button.'
   ),
   sp(9, 'Height of buttons and fields: 31.5px.'),
-  sp(10, 'Overlay icon link. Not used on the site now.'),
+  sp(10, 'The old icon link over project images. Not used now.'),
   sp(12, 'Standard icon link and menu button; gap between two columns; footer padding.'),
   sp(16, 'Section heading to content; bottom padding of an app page header.'),
   sp(20, 'Vertical padding of every section.'),
   sp(24, 'Width of the heading rule.'),
   sp(28, 'Top padding of an app page header, which clears the nav bar.'),
-  sp(
-    48,
-    'Image height on a compact ProjectCard, its caption included. The site differs: undecided.'
-  ),
+  sp(48, 'The old image height on a compact ProjectCard. Not used now: pictures are 2:1.'),
   sp(
     64,
-    'Image height on a featured ProjectCard, its caption included, and on a stacked lead one. The site differs on phones and tablets: undecided.'
+    'Image height on a featured ProjectCard, its caption included, side by side from 1024px. Below that, pictures are 2:1.'
   ),
 ]
 const T = {
@@ -402,9 +399,13 @@ const T = {
         name: 'radius-lg',
         value: '8.75px',
         usage:
-          'The gradient button, the menu button and form results. Also skill chips and square icon links. The source --radius (0.625rem).',
+          'The gradient button, the menu button and form results. Also skill chips, which the site does not use now. The source --radius (0.625rem).',
       },
-      { name: 'radius-xl', value: '12.75px', usage: 'Every card and the details list.' },
+      {
+        name: 'radius-xl',
+        value: '12.75px',
+        usage: 'Every card, the details list and the pictures on an app page.',
+      },
       {
         name: 'radius-full',
         value: '9999px',
@@ -487,7 +488,7 @@ const T = {
   meta: {
     source: 'github',
     repo: 'dcrivac/Crivac',
-    ref: 'studio-site@70bcce9',
+    ref: 'studio-site@7285bc9',
     package: '.',
     paths: {
       tokens: ['components/styles/globals.css', 'tailwindcss@4.1.15 theme.css'],
@@ -508,6 +509,7 @@ const T = {
       BrandButton: 'components/site/ButtonLink.astro',
       IconLink: 'components/site/IconLink.astro',
       ProjectCard: 'components/site/AppCard.astro',
+      AppPicture: 'components/site/AppPicture.astro',
       DetailsList: 'components/site/DetailsList.astro',
       StatusBadge: 'components/site/StatusBadge.astro',
       TechChip: 'components/site/TechChip.astro',

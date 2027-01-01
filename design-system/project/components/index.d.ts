@@ -19,7 +19,7 @@ export interface BrandButtonProps extends React.ButtonHTMLAttributes<HTMLButtonE
 export function BrandButton(props: BrandButtonProps): JSX.Element
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> { variant?: 'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link'; size?: 'default' | 'sm' | 'lg' | 'icon'; asChild?: boolean }
 export function Button(props: ButtonProps): JSX.Element
-export interface IconLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> { icon: Icon; label: string; variant?: 'glass' | 'square' | 'overlay' | 'overlay-sm' }
+export interface IconLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> { icon: Icon; label: string }
 export function IconLink(props: IconLinkProps): JSX.Element
 export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {}
 export function Card(props: CardProps): JSX.Element
@@ -33,8 +33,10 @@ export interface FeatureCardProps { icon: Icon; title: string; children: React.R
 export function FeatureCard(props: FeatureCardProps): JSX.Element
 export interface SkillCardProps { title: string; note: string; skills: string[]; accent?: 'emerald' | 'blue' | 'purple' }
 export function SkillCard(props: SkillCardProps): JSX.Element
-export interface ProjectCardProps { variant?: 'lead' | 'featured' | 'compact'; title: string; href: string; description: string; /** A second sentence, on the lead card only. */ detail?: string; image?: string; imageAlt?: string; /** In a strip under the picture. */ caption?: string; technologies?: string[]; status?: Status }
+export interface ProjectCardProps { variant?: 'lead' | 'featured' | 'compact'; title: string; href: string; description: string; /** A second sentence, on the lead card only. */ detail?: string; image?: string; imageAlt?: string; /** In a strip under the picture. */ caption?: string; /** The part to keep when the picture is cropped. The middle, if left out. */ keep?: 'top' | 'top-left'; technologies?: string[]; status?: Status }
 export function ProjectCard(props: ProjectCardProps): JSX.Element
+export interface AppPictureProps { src: string; /** Names the link to the full size. */ name: string; alt: string; width: number; height: number; caption?: string }
+export function AppPicture(props: AppPictureProps): JSX.Element
 export interface DetailsListProps { /** An item with no value is left out. */ items: { label: string; value?: string; href?: string }[]; className?: string }
 export function DetailsList(props: DetailsListProps): JSX.Element
 export interface StatusBadgeProps { status: Status }
