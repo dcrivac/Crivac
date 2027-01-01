@@ -72,14 +72,26 @@ test.describe('the home page', () => {
     await expect(page).toHaveURL('/apps/quickroute')
   })
 
-  test('says under the picture that sample data is sample data', async ({ page }) => {
-    await page.goto('/')
-    for (const app of apps) {
-      const caption = card(page, app).getByText('Sample data')
-      await expect(caption).toHaveCount(app.card?.caption ? 1 : 0)
-      if (app.card?.caption) await expect(caption).toHaveText(app.card.caption)
-    }
-  })
+  for (const width of [320, 1280]) {
+    test(`says under the picture that sample data is sample data at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/')
+      for (const app of apps) {
+        const caption = card(page, app).getByText('Sample data')
+        await expect(caption).toHaveCount(app.card?.caption ? 1 : 0)
+        if (!app.card?.caption) continue
+        await expect(caption).toHaveText(app.card.caption)
+        // Measured in one go, so a card still sliding in can't come between the two.
+        const gap = await caption.evaluate((label) => {
+          const frame = label.closest('[data-picture]')!.querySelector('img')!.parentElement!
+          return label.getBoundingClientRect().top - frame.getBoundingClientRect().bottom
+        })
+        expect(gap, app.name).toBeGreaterThan(-0.5)
+      }
+    })
+  }
 
   test('lists at most three technologies on a card', async ({ page }) => {
     await page.goto('/')
@@ -227,21 +239,62 @@ for (const app of apps) {
         await expect(link).toHaveAttribute('href', image.src)
         expect((await request.get(image.src)).headers()['content-type']).toBe('image/webp')
       }
-      const first = page.locator('main figure').first()
-      const link = first.getByRole('link')
-      await link.focus()
-      await page.keyboard.press('Shift+Tab')
-      await page.keyboard.press('Tab')
-      await expect(link).toBeFocused()
-      const [style, width, height] = await link.evaluate((element) => {
-        const cover = getComputedStyle(element, '::after')
-        return [cover.outlineStyle, cover.outlineWidth, parseFloat(cover.height)]
-      })
-      expect([style, width]).toEqual(['solid', '3px'])
-      expect(height).toBeCloseTo((await first.boundingBox())!.height, 0)
+      for (const figure of await page.locator('main figure').all()) {
+        const link = figure.getByRole('link')
+        await link.focus()
+        await page.keyboard.press('Shift+Tab')
+        await page.keyboard.press('Tab')
+        await expect(link).toBeFocused()
+        const [style, width, height] = await link.evaluate((element) => {
+          const cover = getComputedStyle(element, '::after')
+          return [cover.outlineStyle, cover.outlineWidth, parseFloat(cover.height)]
+        })
+        expect([style, width]).toEqual(['solid', '3px'])
+        expect(height).toBeCloseTo((await figure.boundingBox())!.height, 0)
+      }
     })
   })
 }
+
+test.describe('app pictures that share a row', () => {
+  const sizes = (page: Page) =>
+    page.locator('main figure img').evaluateAll((images) =>
+      images.map((image) => {
+        const row = image.closest('figure')!.parentElement!.parentElement!
+        const { paddingLeft, paddingRight } = getComputedStyle(row)
+        const box = image.getBoundingClientRect()
+        return {
+          width: box.width,
+          height: box.height,
+          full: row.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight),
+        }
+      })
+    )
+
+  for (const width of [600, 700, 767]) {
+    test(`use the full width at ${width}px unless they are tall`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/apps/yard-picker-pro')
+      for (const picture of await sizes(page)) {
+        expect(picture.width).toBeCloseTo(picture.full, 0)
+      }
+      await page.goto('/apps/clipso')
+      for (const picture of await sizes(page)) {
+        // 24rem at the 14px root size.
+        expect(picture.width).toBeCloseTo(336, 0)
+      }
+    })
+  }
+
+  for (const width of [768, 1280]) {
+    test(`are the same height side by side at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto('/apps/yard-picker-pro')
+      const [first, second] = await sizes(page)
+      expect(first.height).toBeCloseTo(second.height, 0)
+    })
+  }
+})
 
 test('headings on black have the purple rule, and those on gray the emerald one', async ({
   page,
@@ -352,13 +405,13 @@ test('keyboard focus outlines the whole card', async ({ page }) => {
 })
 
 test.describe('a card under the cursor', () => {
-  const settle = async (page: Page) => {
+  const settle = async (page: Page, app = apps[1]) => {
     await page.goto('/')
-    const quickroute = card(page, apps[1])
-    await quickroute.scrollIntoViewIfNeeded()
+    const target = card(page, app)
+    await target.scrollIntoViewIfNeeded()
     await expect.poll(async () => new Set(await opacities(page)).has('1')).toBe(true)
     await page.waitForTimeout(1200)
-    return quickroute
+    return target
   }
   const lift = async (page: Page) => {
     const quickroute = await settle(page)
@@ -369,23 +422,27 @@ test.describe('a card under the cursor', () => {
     return before - (await top())
   }
 
-  test('stays up, and opens, with the cursor on its bottom edge', async ({ page }) => {
-    const quickroute = await settle(page)
-    const { x, y, width, height } = (await quickroute.boundingBox())!
-    const nudge = (step: number) => page.mouse.move(x + width / 2 + (step % 2), y + height - 3)
-    await nudge(0)
-    await page.waitForTimeout(800)
-    // The browser looks again at what is under the cursor when the cursor moves.
-    const tops: number[] = []
-    for (let step = 1; step <= 30; step++) {
-      await nudge(step)
-      await page.waitForTimeout(30)
-      tops.push((await quickroute.boundingBox())!.y)
-    }
-    for (const top of tops) expect(top).toBeCloseTo(y - 8, 0)
-    await page.mouse.click(x + width / 2, y + height - 3)
-    await expect(page).toHaveURL('/apps/quickroute')
-  })
+  for (const app of [apps[0], apps[1]]) {
+    test(`${app.name} stays up, and opens, with the cursor on its bottom edge`, async ({
+      page,
+    }) => {
+      const target = await settle(page, app)
+      const { x, y, width, height } = (await target.boundingBox())!
+      const nudge = (step: number) => page.mouse.move(x + width / 2 + (step % 2), y + height - 3)
+      await nudge(0)
+      await page.waitForTimeout(800)
+      // The browser looks again at what is under the cursor when the cursor moves.
+      const tops: number[] = []
+      for (let step = 1; step <= 30; step++) {
+        await nudge(step)
+        await page.waitForTimeout(30)
+        tops.push((await target.boundingBox())!.y)
+      }
+      for (const top of tops) expect(top).toBeCloseTo(y - 8, 0)
+      await page.mouse.click(x + width / 2, y + height - 3)
+      await expect(page).toHaveURL(appPath(app))
+    })
+  }
 
   test('lifts', async ({ page }) => {
     expect(await lift(page)).toBeCloseTo(8, 0)

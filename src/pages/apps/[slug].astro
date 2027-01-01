@@ -21,6 +21,8 @@ const wide = app.images.filter(isWide)
 const narrow = app.images.filter((image) => !isWide(image))
 const beside = narrow.length === 1 ? narrow[0] : undefined
 const isPhone = beside && beside.height / beside.width > 1.5
+// Stacked on a small screen, tall pictures stay small so one doesn't fill it.
+const tall = narrow.every(({ width, height }) => width / height < 0.9)
 
 const details = [
   { label: 'Price', value: app.price },
@@ -48,7 +50,8 @@ const blockTitle = 'mb-6 text-2xl font-normal text-white'
         {!beside && narrow.length > 0 && (
           <div
             class:list={[
-              'mx-auto grid max-w-sm gap-8 md:max-w-none',
+              'grid gap-8',
+              tall && 'mx-auto max-w-sm md:max-w-none',
               narrow.length > 2 ? 'md:grid-cols-3' : 'md:grid-cols-2',
             ]}
           >
