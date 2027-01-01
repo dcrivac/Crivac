@@ -1,0 +1,16 @@
+<!-- @dsCard group="Page" height=177 -->
+<!doctype html>
+<html lang="en"><body style="margin:0">
+<div class="dark bg-black text-white p-12" id="root"></div>
+<script>
+const h = React.createElement, C = window.Crivac, I = C.Icons;
+ReactDOM.createRoot(document.getElementById('root')).render(h(function Demo() {
+  const [n, setN] = React.useState(0);
+  return h('div', { className: 'space-y-4' },
+    h('div', { key: n, className: 'flex flex-wrap gap-4' }, ['up', 'left', 'right'].map((d, i) =>
+      h(C.Reveal, { key: d, from: d, delay: i * 0.1 },
+        h('div', { className: 'rounded-lg border border-white/10 bg-gray-900/50 p-4 text-sm text-gray-300' }, 'from="' + d + '"')))),
+    h(C.BrandButton, { variant: 'outline', onClick: () => setN(n + 1) }, 'Play Again'));
+}));
+</script>
+</body></html>

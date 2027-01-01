@@ -1,0 +1,14 @@
+<!-- @dsCard group="Actions" height=105 -->
+<!doctype html>
+<html lang="en"><body style="margin:0">
+<div class="dark bg-black text-white p-6" id="root"></div>
+<script>
+const h = React.createElement, C = window.Crivac, I = C.Icons;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'flex flex-wrap items-center gap-6' },
+  h(C.IconLink, { icon: I.Github, label: 'GitHub', href: '#' }),
+  h(C.IconLink, { icon: I.Mail, label: 'Email', href: '#', variant: 'square' }),
+  h('div', { className: 'flex items-center gap-4 rounded-lg bg-gray-700 p-4' },
+    h(C.IconLink, { icon: I.Github, label: 'Source on GitHub', href: '#', variant: 'overlay' }),
+    h(C.IconLink, { icon: I.ExternalLink, label: 'Open project', href: '#', variant: 'overlay-sm' }))));
+</script>
+</body></html>

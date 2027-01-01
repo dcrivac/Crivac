@@ -2,6 +2,7 @@ dist
 node_modules
 .git
 *.log
+design-system/project
 package-lock.json
 pnpm-lock.yaml
 yarn.lock

@@ -1,0 +1,198 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-23T12:06:11.962Z"
+ },
+ "title": "Crivac Creations",
+ "namespace": "Crivac",
+ "libraries": [
+  {
+   "name": "react",
+   "version": "18.3.1",
+   "global": "React",
+   "file": "components/lib/react.js"
+  },
+  {
+   "name": "react-dom",
+   "version": "18.3.1",
+   "global": "ReactDOM",
+   "file": "components/lib/react-dom.js"
+  }
+ ],
+ "sections": {},
+ "groups": [
+  "Projects",
+  "Icons"
+ ],
+ "assetGroups": {
+  "Projects": {
+   "name": "Projects",
+   "tile": "l",
+   "order": [
+    "pdftoexcel-pro.webp",
+    "clipso.webp",
+    "yard-picker-pro.webp",
+    "quickroute.webp",
+    "metric-pulse.webp",
+    "ai-seo-writer.webp",
+    "portfolio-website.webp"
+   ],
+   "files": {
+    "pdftoexcel-pro.webp": {
+     "name": "pdftoexcel-pro.webp",
+     "blob": "188bdb3c426e7bffb3b958213384bb96",
+     "size": 9596,
+     "type": "image/webp"
+    },
+    "clipso.webp": {
+     "name": "clipso.webp",
+     "blob": "3c2c97a450393ef401f73c50c35e242f",
+     "size": 21570,
+     "type": "image/webp"
+    },
+    "yard-picker-pro.webp": {
+     "name": "yard-picker-pro.webp",
+     "blob": "c3a8be7b737584356f9a49aa94e1ed30",
+     "size": 18780,
+     "type": "image/webp"
+    },
+    "quickroute.webp": {
+     "name": "quickroute.webp",
+     "blob": "c0548ff6c940297d5fddc48e672e7544",
+     "size": 12492,
+     "type": "image/webp"
+    },
+    "metric-pulse.webp": {
+     "name": "metric-pulse.webp",
+     "blob": "3efe921dbbdedede3810f5b8bef60b65",
+     "size": 14874,
+     "type": "image/webp"
+    },
+    "ai-seo-writer.webp": {
+     "name": "ai-seo-writer.webp",
+     "blob": "8270594dffbddd3225c06d7204e2d5ab",
+     "size": 19672,
+     "type": "image/webp"
+    },
+    "portfolio-website.webp": {
+     "name": "portfolio-website.webp",
+     "blob": "e154af882e6e425e7f7a6bfec67c10a4",
+     "size": 17400,
+     "type": "image/webp"
+    }
+   }
+  },
+  "Icons": {
+   "name": "Icons",
+   "tile": "s",
+   "order": [
+    "github.svg",
+    "mail.svg",
+    "phone.svg",
+    "map-pin.svg",
+    "external-link.svg",
+    "arrow-down.svg",
+    "loader.svg",
+    "smartphone.svg",
+    "cpu.svg",
+    "package.svg",
+    "lock.svg",
+    "menu.svg",
+    "x.svg"
+   ],
+   "files": {
+    "github.svg": {
+     "name": "github.svg",
+     "blob": "d35b702f0c999ae4cf571b0fd5f6fc5a",
+     "size": 487,
+     "type": "image/svg+xml"
+    },
+    "mail.svg": {
+     "name": "mail.svg",
+     "blob": "48cc88e85a4752ab64536ff9aee1f7db",
+     "size": 296,
+     "type": "image/svg+xml"
+    },
+    "phone.svg": {
+     "name": "phone.svg",
+     "blob": "43333fab754b2c4bd28d17715aa170e1",
+     "size": 485,
+     "type": "image/svg+xml"
+    },
+    "map-pin.svg": {
+     "name": "map-pin.svg",
+     "blob": "d217ec7200cc21abe3643dcd6cca8535",
+     "size": 339,
+     "type": "image/svg+xml"
+    },
+    "external-link.svg": {
+     "name": "external-link.svg",
+     "blob": "223886211664e37d4f9326dfffb83145",
+     "size": 312,
+     "type": "image/svg+xml"
+    },
+    "arrow-down.svg": {
+     "name": "arrow-down.svg",
+     "blob": "8d6669628ad124e3ac19af2755a3a6ca",
+     "size": 240,
+     "type": "image/svg+xml"
+    },
+    "loader.svg": {
+     "name": "loader.svg",
+     "blob": "35e72d1519529ce355f920da316e1ee0",
+     "size": 227,
+     "type": "image/svg+xml"
+    },
+    "smartphone.svg": {
+     "name": "smartphone.svg",
+     "blob": "6d3059a8a9db7159e971c79b8ab2dd49",
+     "size": 272,
+     "type": "image/svg+xml"
+    },
+    "cpu.svg": {
+     "name": "cpu.svg",
+     "blob": "a826483aedb0da11e75beb907f01945a",
+     "size": 490,
+     "type": "image/svg+xml"
+    },
+    "package.svg": {
+     "name": "package.svg",
+     "blob": "cc4db49d5d43669f1cf8ed84fcea6f51",
+     "size": 442,
+     "type": "image/svg+xml"
+    },
+    "lock.svg": {
+     "name": "lock.svg",
+     "blob": "d50daa7e6aaee7f2a580158af851e33f",
+     "size": 287,
+     "type": "image/svg+xml"
+    },
+    "menu.svg": {
+     "name": "menu.svg",
+     "blob": "ab67d6cdd20be169f232721605c8ddc3",
+     "size": 312,
+     "type": "image/svg+xml"
+    },
+    "x.svg": {
+     "name": "x.svg",
+     "blob": "c29cd8b912c7bf96160d5af6f25a7927",
+     "size": 238,
+     "type": "image/svg+xml"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "David Crivac",
+  "at": "2026-12-31T02:51:35.879Z",
+  "via": "GitHub · dcrivac/Crivac@58a511c",
+  "note": "Matched to the site fixes: buttons, focus ring, nav menu, form fields"
+ }
+}

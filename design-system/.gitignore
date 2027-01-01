@@ -1,0 +1,8 @@
+# Built by `npm run build`
+project/tokens.json
+project/components/bundle.js
+project/components/bundle.css
+project/components/lib/
+
+# Built by `npm run render`
+shots/

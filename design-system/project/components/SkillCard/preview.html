@@ -1,0 +1,12 @@
+<!-- @dsCard group="Cards" width=960 height=337 -->
+<!doctype html>
+<html lang="en"><body style="margin:0">
+<div class="dark bg-black text-white p-6" id="root"></div>
+<script>
+const h = React.createElement, C = window.Crivac, I = C.Icons;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'grid gap-8 md:grid-cols-3' },
+  h(C.SkillCard, { title: 'Apple platforms', note: 'Native macOS and iOS apps', skills: ['Swift', 'SwiftUI', 'SwiftData', 'Core Data', 'Vision OCR', 'PDFKit'] }),
+  h(C.SkillCard, { accent: 'blue', title: 'Web & cross-platform', note: 'Front ends and mobile apps beyond Apple', skills: ['Flutter', 'Dart', 'React', 'TypeScript', 'Vite'] }),
+  h(C.SkillCard, { accent: 'purple', title: 'Backend & services', note: 'APIs, payments and deployment', skills: ['PHP', 'MySQL', 'Node.js', 'Claude API', 'Stripe', 'Paddle'] })));
+</script>
+</body></html>

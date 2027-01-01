@@ -1,0 +1,13 @@
+<!-- @dsCard group="Actions" height=74 -->
+<!doctype html>
+<html lang="en"><body style="margin:0">
+<div class="dark bg-black text-white p-6" id="root"></div>
+<script>
+const h = React.createElement, C = window.Crivac, I = C.Icons;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'flex flex-wrap items-center gap-6' },
+  h(C.BrandButton, null, 'View My Work'),
+  h(C.BrandButton, { variant: 'solid', className: 'px-8' }, 'Send Message'),
+  h(C.BrandButton, { variant: 'solid', className: 'px-8', loading: true }),
+  h(C.BrandButton, { variant: 'outline', href: '#' }, 'View More on GitHub')));
+</script>
+</body></html>
