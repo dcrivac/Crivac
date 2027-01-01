@@ -104,7 +104,7 @@ The gaps recorded in the first version are fixed on the live site. One is left i
 
 There is no drawn logo. Set "Crivac Creations" in `brand-name`, in `color-white`. Do not invent a mark. The site's favicon, a plain emerald "C" on black, is a placeholder and not a logo.
 
-Project images are real screenshots of the product. Crop them to fill, cover them with a light `black-a10` scrim, and clear it on hover. When the content is made up, say "Sample data" under the picture, never on it.
+Project images are real screenshots of the product. On a card, crop them to fill, cover them with a light `black-a10` scrim, and clear it on hover. On an app's own page, show them whole with no scrim: use `AppPicture`. When the content is made up, say "Sample data" under the picture, never on it.
 
 ## Not included
 

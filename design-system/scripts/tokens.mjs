@@ -100,7 +100,7 @@ A(
 A('white', 30, 'Hovered border of a compact project card; hero particles.')
 A('white', 40, 'Border of a text field. 3.8:1 on a form card.')
 A('white', 60, 'Resting colour of the hero scroll arrow. 7.4:1 on color-black.')
-A('black', 10, 'Scrim over every project image at rest. It clears on hover.')
+A('black', 10, 'Scrim over the picture on a project card at rest. It clears on hover.')
 A('black', 20, 'The old hover scrim on a featured project image. Not used now.')
 A('black', 30, 'Fill of a compact project card on color-gray-900.')
 A('black', 40, 'The old scrim over project images. Not used now: use black-a10.')

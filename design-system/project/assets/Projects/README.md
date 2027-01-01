@@ -1,1 +1,1 @@
-Real product screenshots, one per project. Use them only for the project they are named after, cropped to fill under a light `black-a10` scrim that clears on hover. Always write alt text that says what the screen shows.
+Real product screenshots, one per project. Use them only for the project they are named after. On a card they are cropped to fill under a light `black-a10` scrim that clears on hover; on an app's own page they are shown whole, with no scrim. Always write alt text that says what the screen shows.
