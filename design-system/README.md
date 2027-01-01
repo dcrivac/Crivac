@@ -1,10 +1,21 @@
 # Design system
 
 The source of the **Crivac Creations** design system, a private Claude artifact that documents this
-site's look: tokens, components, icons and writing rules. It is not part of the site. The site build
-skips this folder, and nothing here is deployed.
+site's look: tokens, components, icons and writing rules. The site build skips this folder, and
+nothing here is deployed.
 
-The site leads. Change the look in the site's `components/` first, then bring this up to date.
+It is the default for all design work on crivac.com, the current overhaul included. Start from it, and
+change it on purpose: when the overhaul needs a new look, change it here and in the site's `components/`
+in the same pull request.
+
+## Design with it
+
+1. Read `project/README.md`, the brand book: its rules come first.
+2. Read `project/components/<Name>/README.md` for each component you use, and `project/components/index.d.ts`
+   for its props. `src/parts.tsx` shows how it is built.
+3. Take values from the token list in `scripts/tokens.mjs`. In the site's code, use the matching Tailwind
+   class, such as `text-emerald-400` for `color-emerald-400`.
+4. Run `npm run check` before you open the pull request.
 
 ## Files
 
@@ -31,8 +42,9 @@ npm run check    # builds both, then compares the design system with the site
 ```
 
 `check` compares buttons, fields, icon links and nav links with the built site, including hover and
-focus. It also tests the nav menu, Reduce Motion, and that components follow their tokens. It does not
-compare cards, headings, badges or the hero layout: look at those in `shots/`.
+focus. It also tests the nav menu, Reduce Motion, that components follow their tokens, and that form
+fields work with a form library. It does not compare cards, headings, badges or the hero layout: look
+at those in `shots/`.
 
 On your own computer, run `npx playwright install chromium` once. Claude Code on the web already has
 the browser, for the exact Playwright version pinned here.
