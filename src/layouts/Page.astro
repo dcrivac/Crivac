@@ -1,0 +1,91 @@
+---
+import '@/components/styles/globals.css'
+// Astro only validates env.schema once astro:env is loaded, so this makes a bad key stop the build.
+import 'astro:env/client'
+import Footer from '@/components/site/Footer.astro'
+import { NavBar } from '@/components/site/NavBar'
+import { navItems } from '@/src/data/nav'
+import { studioName, tagline } from '@/src/data/site'
+
+interface Props {
+  title: string
+  description: string
+  path: string
+  /** A 1200x630 picture in public/share, and what it shows. */
+  shareImage?: string
+  shareAlt?: string
+  noindex?: boolean
+}
+
+const {
+  title,
+  description,
+  path,
+  shareImage = '/share/studio.png',
+  shareAlt = `${studioName}. ${tagline}`,
+  noindex = false,
+} = Astro.props
+
+const url = new URL(path, Astro.site).href
+const image = new URL(shareImage, Astro.site).href
+---
+
+<!doctype html>
+<html lang="en" class="dark scheme-dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {!noindex && <link rel="canonical" href={url} />}
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={studioName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={url} />}
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={shareAlt} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={shareAlt} />
+
+    <script is:inline>
+      document.documentElement.classList.add('js')
+    </script>
+  </head>
+  <body class="bg-black text-white">
+    <header>
+      <NavBar client:load brand="Crivac Creations" items={navItems} current={path} />
+    </header>
+    <slot />
+    <Footer />
+
+    {/* Inline, so a failed download can't leave blocks hidden. */}
+    <script is:inline>
+      {
+        const blocks = document.querySelectorAll('[data-reveal]')
+        const show = (block) => block.setAttribute('data-shown', '')
+        if ('IntersectionObserver' in window) {
+          const observer = new IntersectionObserver((entries) => {
+            for (const { isIntersecting, target } of entries) {
+              if (!isIntersecting) continue
+              show(target)
+              observer.unobserve(target)
+            }
+          })
+          blocks.forEach((block) => observer.observe(block))
+        } else {
+          blocks.forEach(show)
+        }
+      }
+    </script>
+  </body>
+</html>

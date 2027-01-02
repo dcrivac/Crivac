@@ -1,0 +1,77 @@
+---
+import ButtonLink from '@/components/site/ButtonLink.astro'
+import Reveal from '@/components/site/Reveal.astro'
+import SectionHeading from '@/components/site/SectionHeading.astro'
+import Page from '@/src/layouts/Page.astro'
+
+const lead = 'I make the decisions. Claude helps me build and check the work.'
+// The padding sits inside the width, as on /privacy, so the text pages share one column.
+const column = 'mx-auto max-w-2xl px-6'
+const prose = 'space-y-5 text-lg leading-relaxed text-pretty text-gray-300'
+---
+
+<Page title="How I Build | Crivac Creations" description={lead} path="/how-i-build">
+  <main>
+    <section class="pt-32">
+      <div class={column}>
+        <SectionHeading as="h1" accent="purple" title="How I Build" {lead} />
+      </div>
+    </section>
+
+    <section class="bg-gray-900 py-20">
+      <Reveal>
+        <div class={column}>
+          <SectionHeading title="What I Decide" />
+          <div class={prose}>
+            <p>
+              I choose which apps to make, who they are for and what to leave out. I pick the names,
+              the prices and the words on the page, and I decide when something is ready. An app
+              that isn't finished says so on this site.
+            </p>
+          </div>
+        </div>
+      </Reveal>
+    </section>
+
+    <section class="py-20">
+      <Reveal>
+        <div class={column}>
+          <SectionHeading title="What Claude Does" accent="purple" />
+          <div class={prose}>
+            <p>
+              Claude works with me on the code, the tests and the fixes. In Clipso, it helped me
+              build smart search. In QuickRoute, it helped me replace a route search that froze the
+              app at nine or more stops. In Yard Picker Pro, it is also part of the app: it suggests
+              which parts to pull and reads the VIN{' '}
+              <span class="whitespace-nowrap">from a photo.</span>
+            </p>
+          </div>
+        </div>
+      </Reveal>
+    </section>
+
+    <section class="bg-gray-900 py-20">
+      <Reveal>
+        <div class={column}>
+          <SectionHeading title="How It Gets Checked" />
+          <div class={prose}>
+            <p>
+              Velvet 21 has more than 90 automated tests, and QuickRoute has more than 120. They
+              check things like the card rules and the order of the stops. On Clipso, Claude also
+              reviews code changes on GitHub.
+            </p>
+            <p>
+              This site was built the same way. One Claude agent built each part, a second one
+              reviewed it, and I looked over the site before it went live.
+            </p>
+          </div>
+          <div class="mt-12 text-center">
+            <ButtonLink href="/#apps" variant="outline">
+              See the Apps
+            </ButtonLink>
+          </div>
+        </div>
+      </Reveal>
+    </section>
+  </main>
+</Page>

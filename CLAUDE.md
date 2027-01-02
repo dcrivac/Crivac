@@ -1,37 +1,82 @@
-# crivac.com — Portfolio
+# crivac.com: Crivac Creations
 
-Personal portfolio for David Crivac, live at **https://crivac.com** (www.crivac.com redirects there).
+The site of Crivac Creations, David Crivac's app studio, live at **https://crivac.com** (www.crivac.com redirects there).
 
 ## Stack
-- **Vite 8 + React 18 + TypeScript**, Tailwind CSS v4, shadcn/ui, framer-motion.
-- Single-page scroll site — **no client-side router**. All sections render in `App.tsx`.
+- **Astro 7 (static pages) + React 18 + TypeScript**, Tailwind CSS v4, framer-motion.
+- Every page is plain HTML at its own address. In the browser, React runs only in the nav bar, the hero and the two forms.
+- Pages must be readable with JavaScript off, and nothing may move with Reduce Motion on.
 
 ## How to edit content (most common task)
 
-The site is plain text inside React components in `components/`. To change wording, links,
-or projects, edit these files — no build step needed to find the text:
-
 | What you want to change | File | What to look for |
 |---|---|---|
-| Name, rotating job titles, hero social links | `components/HeroSection.tsx` | the `titles` array; `Github`/`Linkedin`/`Mail` links |
-| Bio / about text | `components/AboutSection.tsx` | the paragraph text |
-| Skills list | `components/SkillsSection.tsx` | the skills data arrays |
-| **Projects** (add/edit/reorder) | `components/ProjectsSection.tsx` | the `projects` array — each item has `title`, `description`, `image`, `technologies`, `github`, `live`, `featured` |
-| Contact email / links | `components/ContactSection.tsx` | contact data |
-| Nav menu / logo | `components/Navigation.tsx` | nav items |
+| **Apps** (wording, status, price, button, pictures) | `src/data/apps.ts` | the app's entry in `apps` |
+| Studio name, tagline | `src/data/site.ts` | `studioName`, `tagline`. The name is also typed into `src/layouts/Page.astro`, page titles, the footer and `404.astro`: search for it |
+| Home page text | `src/pages/index.astro` | `lead`, `howIBuild`, the section headings, the "Get Clipso" button |
+| How I Build | `src/pages/how-i-build.astro` | `lead` and the paragraph text |
+| About | `src/pages/about.astro` | `intro` and the paragraphs (`intro` is split at "one-person": change both together) |
+| App page headings and buttons | `src/pages/apps/[slug].astro`, `components/site/AppPageHeader.astro` | the headings, "Email Me When It's Ready" |
+| Contact page text | `src/pages/contact.astro` | the heading and lead |
+| Form labels and messages | `components/site/ContactForm.tsx`, `NotifyForm.tsx`, `FormParts.tsx` | labels, errors, sent and failed text |
+| Privacy page | `src/pages/privacy.astro` | the paragraph text |
+| Nav links | `src/data/nav.ts` | `navItems` (the footer shows them too) |
+| Footer email, links and Anthropic note | `components/site/Footer.astro` | `links` and the last paragraph |
+| Contact email address | several files | search for `admin@crivac.com` |
 
-To **add a project**, copy an existing object in the `projects` array in
-`components/ProjectsSection.tsx` and edit its fields. Set `featured: true` to put it in the
-top "Featured Projects" grid.
+Some tests quote the words, names and addresses on the site. After an edit, run `npm test`, then
+`npm run build` and `npm run test:e2e`, and update the tests that quote what you changed. A push to
+`main` runs only `npm test` before it deploys. The browser tests run on pull requests.
+
+### Launch an app
+In `src/data/apps.ts`, change two lines of the app's entry. Its card, page, badge and button follow.
+
+```ts
+status: 'Shipped',
+action: { kind: 'link', label: 'Get QuickRoute', href: 'https://...' },
+```
+
+`status` is `Shipped`, `Beta` or `In development`. The first two take a `link` button, like the one
+above. The last takes the "email me when it's ready" form: `action: { kind: 'notify' }`.
+
+Then change any words that still call the app unfinished, such as `lead` in `src/pages/index.astro`.
+
+Its card stays where it was, for example under "In the Works". To move it, change `placement` and move
+the entry too, because `apps` is in home page order: `lead`, `featured`, then `compact`. The tests
+then say what else to update.
+
+### Add an app
+1. In `src/data/apps.ts`, copy an entry and paste it after the others with the same `placement`,
+   `featured` or `compact`. (Only one app is `lead`.)
+2. Give it a new `slug`, which makes the page `/apps/<slug>`, and change every field. Delete any the
+   app doesn't have, such as `price` or `sourceUrl`. Give 3 or 4 `points` and
+   at most 3 `technologies`.
+3. Put its pictures, as WebP files, in `public/projects/<slug>/`, and give each its real `width` and
+   `height`. The home page shows `card`, or else the first of `images`: make that one twice as wide as
+   tall, such as 1200x600.
+4. Run `npm run share-images`, then the tests. Two of them keep their own list of apps and pages, and
+   their messages say what to add. Commit `public/share/` and
+   `scripts/share-images.json` too.
+
+### Rules for the words
+- Claim only what the app does today. Caption pictures with invented content "Sample data".
+- Velvet 21 is free play. Never mention or show coins, a store or redemption. Its button may link to
+  Google Play or the App Store, but no words a visitor reads may say "store".
+- Say "Source on GitHub", not "open source", unless the repo has a license.
+- Crivac Creations is independent. Never suggest that Anthropic endorses it.
 
 ## Run locally
 ```bash
-npm install        # first time only
-npm run dev        # local dev server with hot reload
-npm run build      # production build -> dist/  (tsc && vite build)
-npm run preview    # serve the built dist/ locally
+npm ci             # first time, and after dependencies change
+npm run dev        # local server with live reload
+npm run build      # checks types, then builds to dist/
+npm run preview    # serves dist/ the way Cloudflare does, on port 8788 (build first)
+npm test           # unit tests
+npm run test:e2e   # browser tests (build first; port 8788 must be free)
 npm run format     # prettier
 ```
+Builds need `PUBLIC_WEB3FORMS_KEY` in `.env` (see `.env.example`) and stop without a 36-character key.
+Before the first `npm run test:e2e`, run `npx playwright install chromium`.
 
 ## Deploy (automatic)
 
@@ -41,7 +86,7 @@ crivac.com is served by the Cloudflare Worker `crivac-site` (custom domains `cri
 `www.crivac.com`; the Worker 301s www to crivac.com).
 `.github/workflows/deploy.yml` runs on every push to `main`: it builds the site and runs
 `wrangler deploy`, which uploads `dist/` as the Worker's static assets plus `workers/site.js`.
-Pull requests only build, so a broken build shows up before merge.
+Pull requests build and run the tests, so a broken build shows up before merge.
 
 - `wrangler.jsonc` holds the Worker config (name, account, assets dir, custom domain).
 - **A deploy replaces every static file on the Worker.** Anything served from crivac.com must
@@ -54,14 +99,23 @@ Pull requests only build, so a broken build shows up before merge.
   at Yard Picker Pro's own domain, or eBay can disable the app's keys.
 - The old `POST /api/generate` proxy to Anthropic was removed because it was open to anyone.
   Don't add a route that spends an API key without auth and a rate limit.
-- `public/404.html` is the not-found page (`not_found_handling: "404-page"` in `wrangler.jsonc`).
-- `public/_redirects` sends the old `/yp2.html` to Yard Picker Pro's own domain.
-- `public/robots.txt` and `public/sitemap.xml` are for Google. The site is one page, so the
-  sitemap lists only `https://crivac.com/`. Add a URL there only for a real page that returns 200.
+- `src/pages/404.astro` is the not-found page (`not_found_handling: "404-page"` in `wrangler.jsonc`).
+- `public/_redirects` sends the old `/yp2.html` to Yard Picker Pro's own domain, and `/apps` to the app list
+  on the home page.
+- `public/robots.txt` and the sitemap are for Google. `src/pages/sitemap.xml.ts` builds the sitemap:
+  app pages come from `apps` by themselves. Add any other new page to `paths` there, only if it
+  returns 200.
+- `public/share/` holds the pictures shown when a page is shared. After changing the studio name or
+  tagline, or an app's name, tagline, caption or card picture, run `npm run share-images` and commit
+  `public/share/` and `scripts/share-images.json`; a unit test fails until you do, which also stops a
+  deploy. Best on a Mac, so the font matches. It also works on Linux, with a slightly different font.
+  It remakes every picture, not just the one you changed.
+  It needs Chromium once: `npx playwright install chromium`, or on Linux
+  `npx playwright install --with-deps chromium`.
 - The workflow needs one GitHub Actions secret: `CLOUDFLARE_API_TOKEN` (Edit Cloudflare
   Workers template, scoped to this account and the crivac.com zone).
-- The contact form sends through Web3Forms with the public key `VITE_WEB3FORMS_KEY`, set in the workflow's
-  build step. A build without it ships a form that always fails to send.
+- The forms send through Web3Forms with the public key `PUBLIC_WEB3FORMS_KEY` (Astro exposes only
+  `PUBLIC_` names to the browser), set in the workflow's build step. A build without it stops.
 - The site moved off SiteGround in Nov 2026. The old `SSH_*` / `REMOTE_PATH` secrets are unused.
 
 ## Design system

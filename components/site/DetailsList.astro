@@ -1,0 +1,27 @@
+---
+interface Props {
+  items: { label: string; value?: string; href?: string }[]
+}
+
+const items = Astro.props.items.filter(({ value }) => value)
+---
+
+<dl class="divide-y divide-white/10 rounded-xl border border-white/10 bg-gray-900/50 px-6 py-2">
+  {items.map(({ label, value, href }) => (
+    <div class="py-4">
+      <dt class="text-sm text-gray-400">{label}</dt>
+      <dd class="mt-1 text-gray-300">
+        {href ? (
+          <a
+            href={href}
+            class="rounded-sm text-emerald-400 underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring/50"
+          >
+            {value}
+          </a>
+        ) : (
+          value
+        )}
+      </dd>
+    </div>
+  ))}
+</dl>

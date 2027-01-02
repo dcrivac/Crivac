@@ -1,0 +1,23 @@
+---
+import ButtonLink from '@/components/site/ButtonLink.astro'
+import Page from '@/src/layouts/Page.astro'
+---
+
+<Page
+  title="Page Not Found | Crivac Creations"
+  description="This page doesn't exist."
+  path="/404"
+  noindex
+>
+  <main class="grid min-h-screen place-items-center p-6 text-center">
+    <div>
+      <h1 class="text-6xl font-normal text-white">404</h1>
+      <p class="mt-3 mb-8 text-gray-400">
+        This page doesn't exist. It may have moved when the site was rebuilt.
+      </p>
+      <ButtonLink href="/" variant="solid">
+        Go to Crivac Creations
+      </ButtonLink>
+    </div>
+  </main>
+</Page>

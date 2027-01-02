@@ -1,0 +1,14 @@
+<!-- @dsCard group="Cards" height=341 -->
+<!doctype html>
+<html lang="en"><body style="margin:0">
+<div class="dark bg-black text-white p-6" id="root"></div>
+<script>
+const h = React.createElement, C = window.Crivac, I = C.Icons;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'max-w-md' }, h(C.DetailsList, { items: [
+  { label: 'Price', value: 'Free. Pro is $7.99 a year or $29.99 once.' },
+  { label: 'Privacy', value: 'Privacy policy', href: '#' },
+  { label: 'Support', value: 'Send me a message', href: '#' },
+  { label: 'Source', value: 'Source on GitHub', href: '#' },
+] })));
+</script>
+</body></html>

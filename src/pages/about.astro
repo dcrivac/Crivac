@@ -1,0 +1,44 @@
+---
+import ButtonLink from '@/components/site/ButtonLink.astro'
+import Reveal from '@/components/site/Reveal.astro'
+import SectionHeading from '@/components/site/SectionHeading.astro'
+import Page from '@/src/layouts/Page.astro'
+
+const intro =
+  "I'm David Crivac, a developer in San Diego. Crivac Creations is my one-person studio for apps and games."
+// Keeps the hyphenated word from breaking across two lines.
+const [before, after] = intro.split('one-person')
+---
+
+<Page title="About David Crivac | Crivac Creations" description={intro} path="/about">
+  <main>
+    <section class="mx-auto max-w-2xl px-6 pt-32 pb-20">
+      <SectionHeading as="h1" accent="purple" title="About" />
+      <Reveal>
+        <div class="space-y-5 text-lg leading-relaxed text-pretty text-gray-300 max-[480px]:text-balance">
+          <p>
+            {before}
+            <span class="whitespace-nowrap">one-person</span>
+            {after}
+          </p>
+          <p>
+            Most of my projects start with a real problem from my own work, like pulling tables out
+            of scanned PDFs or planning a delivery route.
+          </p>
+          <p>
+            I work mainly in Swift and SwiftUI on Mac and iPhone apps, and use Flutter, TypeScript
+            and JavaScript when a project needs them. Claude helps me build all of them.
+          </p>
+        </div>
+        <div class="mt-12 flex flex-wrap justify-center gap-4">
+          <ButtonLink href="/how-i-build" variant="outline">
+            How I Build
+          </ButtonLink>
+          <ButtonLink href="/contact" variant="outline">
+            Contact
+          </ButtonLink>
+        </div>
+      </Reveal>
+    </section>
+  </main>
+</Page>

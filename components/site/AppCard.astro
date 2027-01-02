@@ -1,0 +1,129 @@
+---
+import { Card } from '@/components/ui/card'
+import type { StudioApp } from '@/src/data/apps'
+import StatusBadge from './StatusBadge.astro'
+import TechChip from './TechChip.astro'
+
+interface Props {
+  app: StudioApp
+  variant: StudioApp['placement']
+}
+
+const { app, variant } = Astro.props
+const { name, status, tagline, technologies = [] } = app
+
+const picture = app.card ?? app.images[0]
+const compact = variant === 'compact'
+const lead = variant === 'lead'
+// The lead card has a section to itself, so its title is that section's heading.
+const Title = lead ? 'h2' : 'h3'
+
+const glow =
+  'duration-500 group-hover:border-emerald-500/50 group-hover:shadow-[0_0_30px_rgba(16,185,129,0.3)] motion-safe:group-hover:-translate-y-[8px]'
+const cards = {
+  lead: `bg-black/50 lg:flex-row ${glow}`,
+  featured: `bg-gray-900/50 ${glow}`,
+  compact: 'bg-black/30 duration-300 group-hover:border-white/30',
+}
+const keep = { top: 'object-top', 'top-left': 'object-left-top' }
+---
+
+{/* The wrapper stays still while the card lifts, so the cursor can't fall off the card's edge. */}
+<div class="group h-full">
+  <Card className={`relative h-full border-white/10 transition-all ${cards[variant]}`}>
+    {picture && (
+      <div
+        data-picture
+        class:list={[
+          'flex flex-col overflow-hidden rounded-t-[calc(var(--radius-xl)-1px)]',
+          lead &&
+            'lg:w-3/5 lg:shrink-0 lg:rounded-l-[calc(var(--radius-xl)-1px)] lg:rounded-tr-none',
+          variant === 'featured' && 'lg:h-64',
+        ]}
+      >
+        {/* The pictures are 2:1. Side by side, featured cards trade a little height to line up. */}
+        <div
+          class:list={[
+            'relative aspect-2/1 overflow-hidden',
+            lead && 'lg:grow',
+            variant === 'featured' && 'lg:aspect-auto lg:min-h-0 lg:flex-1',
+          ]}
+        >
+          <img
+            src={picture.src}
+            alt={picture.alt}
+            width={picture.width}
+            height={picture.height}
+            loading="lazy"
+            decoding="async"
+            class:list={[
+              'absolute inset-0 h-full w-full object-cover transition-transform motion-safe:group-hover:scale-103',
+              compact ? 'duration-300' : 'duration-500',
+              picture.keep && keep[picture.keep],
+            ]}
+          />
+          <div
+            data-scrim
+            class="absolute inset-0 bg-black/10 transition-colors duration-300 group-hover:bg-transparent"
+          ></div>
+        </div>
+        {picture.caption && (
+          <p class:list={['bg-black py-1 text-xs text-gray-300', compact ? 'px-4' : 'px-6']}>
+            {picture.caption}
+          </p>
+        )}
+      </div>
+    )}
+    <div class:list={[compact ? 'p-4' : 'p-6', lead && 'lg:self-center']}>
+      <div class:list={['flex flex-wrap items-center', compact ? 'mb-2 gap-2' : 'mb-3 gap-3']}>
+        <Title
+          class:list={[
+            'font-normal text-white transition-colors duration-300 group-hover:text-emerald-400',
+            { lead: 'text-3xl', featured: 'text-xl', compact: 'text-lg' }[variant],
+          ]}
+        >
+          {/* Its ::after covers the card, so the whole card is the link. Its ::before covers the gap under a lifted card. */}
+          <a
+            href={`/apps/${app.slug}`}
+            class:list={[
+              'outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:outline-3 focus-visible:after:-outline-offset-3 focus-visible:after:outline-ring',
+              !compact &&
+                'motion-safe:before:absolute motion-safe:before:inset-x-0 motion-safe:before:top-full motion-safe:group-hover:before:h-[9px]',
+            ]}
+          >
+            {name}
+          </a>
+        </Title>
+        <StatusBadge status={status} />
+      </div>
+      <p
+        class:list={[
+          'text-gray-400',
+          {
+            lead: 'mb-4 text-lg',
+            featured: 'mb-4 leading-relaxed',
+            compact: 'mb-3 line-clamp-3 text-sm',
+          }[variant],
+        ]}
+      >
+        {tagline}
+      </p>
+      {lead && <p class="mb-4 leading-relaxed text-gray-400">{app.points[0]}</p>}
+      {technologies.length > 0 && (
+        <ul class:list={['flex flex-wrap', compact ? 'gap-1' : 'gap-2']}>
+          {technologies.slice(0, 3).map((technology) => (
+            <TechChip variant={compact ? 'tag' : 'pill'}>{technology}</TechChip>
+          ))}
+        </ul>
+      )}
+      {lead && (
+        <p
+          aria-hidden="true"
+          class="mt-6 text-emerald-400 underline-offset-4 group-hover:underline"
+        >
+          Learn More
+        </p>
+      )}
+    </div>
+  </Card>
+</div>

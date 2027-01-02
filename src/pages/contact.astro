@@ -1,0 +1,30 @@
+---
+import { PUBLIC_WEB3FORMS_KEY } from 'astro:env/client'
+import { ContactForm } from '@/components/site/ContactForm'
+import SectionHeading from '@/components/site/SectionHeading.astro'
+import Page from '@/src/layouts/Page.astro'
+---
+
+<Page
+  title="Contact | Crivac Creations"
+  description="Send me a question, a bug report or an idea about my apps."
+  path="/contact"
+>
+  <main class="mx-auto max-w-2xl px-6 pt-32 pb-20">
+    <SectionHeading
+      as="h1"
+      accent="purple"
+      title="Get In Touch"
+      lead="I'd love to hear your question, bug report or idea. Send it here and I'll read it."
+    />
+    <div class="rounded-xl border border-white/10 bg-gray-900/50 p-6 sm:p-8">
+      <ContactForm client:load accessKey={PUBLIC_WEB3FORMS_KEY} />
+    </div>
+    <p class="mt-8 text-center text-gray-400">
+      Prefer your own mail app? Write to{' '}
+      <a href="mailto:admin@crivac.com" class="text-emerald-400 underline underline-offset-4">
+        admin@crivac.com
+      </a>
+    </p>
+  </main>
+</Page>

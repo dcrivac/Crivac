@@ -1,0 +1,107 @@
+---
+import { Github, Mail } from 'lucide-react'
+import AppCard from '@/components/site/AppCard.astro'
+import ButtonLink from '@/components/site/ButtonLink.astro'
+import { Hero } from '@/components/site/Hero'
+import IconLink from '@/components/site/IconLink.astro'
+import Reveal from '@/components/site/Reveal.astro'
+import SectionHeading from '@/components/site/SectionHeading.astro'
+import { apps, type StudioApp } from '@/src/data/apps'
+import { studioName as name, tagline } from '@/src/data/site'
+import Page from '@/src/layouts/Page.astro'
+
+const lead =
+  "I build each app with Claude's help. Clipso, a clipboard manager for your Mac, is ready today. A route planner for delivery drivers and a game that teaches blackjack are in development."
+
+const placed = (placement: StudioApp['placement']) =>
+  apps.filter((app) => app.placement === placement)
+const featured = placed('featured')
+const compact = placed('compact')
+
+// A section shows only when it has apps. The grounds take turns after the gray one at the top,
+// with a purple rule on black and an emerald one on gray.
+const below = [featured.length && 'featured', compact.length && 'compact', 'how'].filter(Boolean)
+const onGray = (section: string) => below.indexOf(section) % 2 === 1
+const ground = (section: string) => (onGray(section) ? 'bg-gray-900 py-20' : 'py-20')
+const accent = (section: string) => (onGray(section) ? 'emerald' : 'purple')
+
+const howIBuild = [
+  'Claude works with me on every app, from new features to fixing crashes.',
+  'In Clipso, it helped build smart search. In QuickRoute, it helped replace a route search that froze.',
+  'The card rules in Velvet 21 and the table finder in PDFtoExcel Pro have their own tests.',
+]
+---
+
+<Page title={`${name} | Apps and Games Built With Claude`} description={tagline} path="/">
+  <main>
+    <Hero client:load {name} {tagline} {lead} more={{ label: 'Scroll to the apps', href: '#apps' }}>
+      <ButtonLink href="https://clipso.app/" variant="gradient">
+        Get Clipso
+      </ButtonLink>
+      <div class="flex items-center gap-4">
+        <IconLink icon={Github} label="GitHub" href="https://github.com/dcrivac" />
+        <IconLink icon={Mail} label="Email" href="mailto:admin@crivac.com" />
+      </div>
+    </Hero>
+
+    <section id="apps" class="bg-gray-900 py-20">
+      <div class="mx-auto max-w-7xl px-6">
+        {placed('lead').map((app) => (
+          <Reveal>
+            <AppCard app={app} variant="lead" />
+          </Reveal>
+        ))}
+      </div>
+    </section>
+
+    {featured.length > 0 && (
+      <section class={ground('featured')}>
+        <div class="mx-auto max-w-7xl px-6">
+          <Reveal>
+            <SectionHeading title="In the Works" accent={accent('featured')} />
+          </Reveal>
+          <div class="grid gap-8 lg:grid-cols-2">
+            {featured.map((app, index) => (
+              <Reveal delay={index * 0.1}>
+                <AppCard app={app} variant="featured" />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    {compact.length > 0 && (
+      <section class={ground('compact')}>
+        <div class="mx-auto max-w-7xl px-6">
+          <Reveal>
+            <SectionHeading title="More from the Studio" accent={accent('compact')} />
+          </Reveal>
+          <div class="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
+            {compact.map((app, index) => (
+              <Reveal delay={index * 0.1}>
+                <AppCard app={app} variant="compact" />
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <section class={ground('how')}>
+      <div class="mx-auto max-w-7xl px-6 text-center">
+        <Reveal>
+          <SectionHeading title="How I Build" accent={accent('how')} />
+          <ul class="mx-auto mb-10 max-w-2xl space-y-4 text-lg text-balance text-gray-300">
+            {howIBuild.map((line) => (
+              <li>{line}</li>
+            ))}
+          </ul>
+          <ButtonLink href="/how-i-build" variant="outline">
+            See How I Build
+          </ButtonLink>
+        </Reveal>
+      </div>
+    </section>
+  </main>
+</Page>

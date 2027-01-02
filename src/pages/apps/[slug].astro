@@ -1,0 +1,135 @@
+---
+import { PUBLIC_WEB3FORMS_KEY } from 'astro:env/client'
+import AppPageHeader from '@/components/site/AppPageHeader.astro'
+import AppPicture from '@/components/site/AppPicture.astro'
+import ButtonLink from '@/components/site/ButtonLink.astro'
+import DetailsList from '@/components/site/DetailsList.astro'
+import { NotifyForm } from '@/components/site/NotifyForm'
+import Reveal from '@/components/site/Reveal.astro'
+import SectionHeading from '@/components/site/SectionHeading.astro'
+import { apps, type AppImage } from '@/src/data/apps'
+import Page from '@/src/layouts/Page.astro'
+
+export const getStaticPaths = () =>
+  apps.map((app) => ({ params: { slug: app.slug }, props: { app } }))
+
+const { app } = Astro.props
+
+// The picture scripts/share-images.mjs puts on this app's share image.
+const shared = app.card ?? app.images[0]
+const shareAlt = [`${app.name}: ${app.tagline}`, shared && `${shared.alt}.`, shared?.caption]
+  .filter(Boolean)
+  .join(' ')
+
+// Wide pictures get a full row. Narrower ones share a row, and one alone sits beside the points.
+const isWide = ({ width, height }: AppImage) => width / height > 1.5
+const wide = app.images.filter(isWide)
+const narrow = app.images.filter((image) => !isWide(image))
+const beside = narrow.length === 1 ? narrow[0] : undefined
+const isPhone = beside && beside.height / beside.width > 1.5
+// Stacked on a small screen, tall pictures stay small so one doesn't fill it.
+const tall = narrow.every(({ width, height }) => width / height < 0.9)
+
+const details = [
+  { label: 'Price', value: app.price },
+  { label: 'Privacy', value: app.privacyUrl && 'Privacy policy', href: app.privacyUrl },
+  {
+    label: 'Support',
+    value: 'Send me a message',
+    href: `/contact?subject=${encodeURIComponent(app.name)}`,
+  },
+  { label: 'Source', value: app.sourceUrl && 'Source on GitHub', href: app.sourceUrl },
+]
+
+const blockTitle = 'mb-6 text-2xl font-normal text-white'
+---
+
+<Page
+  title={`${app.name} | Crivac Creations`}
+  description={app.tagline}
+  path={`/apps/${app.slug}`}
+  shareImage={`/share/${app.slug}.png`}
+  {shareAlt}
+>
+  <main>
+    <AppPageHeader app={app} />
+
+    <section class="bg-gray-900 py-20">
+      <div class="mx-auto max-w-5xl space-y-16 px-6">
+        {wide.map((image) => (
+          <AppPicture image={image} eager={image === app.images[0]} />
+        ))}
+        {!beside && narrow.length > 0 && (
+          <div
+            class:list={[
+              'grid gap-8',
+              tall && 'mx-auto max-w-sm md:max-w-none',
+              narrow.length > 2 ? 'md:grid-cols-3' : 'md:grid-cols-2',
+            ]}
+          >
+            {narrow.map((image) => (
+              <AppPicture image={image} eager={image === app.images[0]} />
+            ))}
+          </div>
+        )}
+        <div class:list={[beside && 'grid items-center gap-12 md:grid-cols-2']}>
+          {beside && (
+            <div class:list={['mx-auto w-full', isPhone ? 'max-w-xs' : 'max-w-lg']}>
+              <AppPicture image={beside} eager={beside === app.images[0]} />
+            </div>
+          )}
+          <Reveal>
+            <h2 class={blockTitle}>What It Does</h2>
+            <ul class:list={['grid gap-x-12 gap-y-5', !beside && 'md:grid-cols-2']}>
+              {app.points.map((point) => (
+                <li class="border-t border-white/10 pt-5 text-gray-300">{point}</li>
+              ))}
+            </ul>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-20">
+      <div class="mx-auto grid max-w-5xl gap-12 px-6 md:grid-cols-[3fr_2fr]">
+        <Reveal>
+          <h2 class={blockTitle}>How It Works</h2>
+          <p class="leading-relaxed text-gray-300">{app.how}</p>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <h2 class={blockTitle}>Details</h2>
+          <DetailsList items={details} />
+        </Reveal>
+      </div>
+    </section>
+
+    <section class="bg-gray-900 py-20">
+      <div class="mx-auto max-w-5xl px-6 text-center">
+        <Reveal>
+          <SectionHeading title="Made with Claude" />
+          <p class="mx-auto mb-8 max-w-2xl text-lg text-balance text-gray-300">{app.claude}</p>
+          <ButtonLink href="/how-i-build" variant="outline">
+            See How I Build
+          </ButtonLink>
+        </Reveal>
+      </div>
+    </section>
+
+    {app.action.kind === 'notify' && (
+      <section id="notify" class="py-20">
+        <div class="mx-auto max-w-5xl px-6">
+          <Reveal>
+            <SectionHeading
+              title="Hear When It's Ready"
+              lead={`Leave your address and I'll email you when ${app.name} is ready.`}
+              accent="purple"
+            />
+            <div class="mx-auto max-w-md">
+              <NotifyForm client:load accessKey={PUBLIC_WEB3FORMS_KEY} appName={app.name} />
+            </div>
+          </Reveal>
+        </div>
+      </section>
+    )}
+  </main>
+</Page>

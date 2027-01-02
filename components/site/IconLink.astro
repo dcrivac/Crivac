@@ -1,0 +1,19 @@
+---
+import type { LucideIcon } from 'lucide-react'
+
+interface Props {
+  icon: LucideIcon
+  label: string
+  href: string
+}
+
+const { icon: Icon, label, href } = Astro.props
+---
+
+<a
+  href={href}
+  aria-label={label}
+  class="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur-sm transition-all duration-300 hover:bg-emerald-500/20 hover:shadow-[0_0_20px_rgba(16,185,129,0.5)] focus-visible:outline-3 focus-visible:outline-ring/50 motion-safe:hover:scale-115 motion-safe:hover:rotate-5 motion-safe:active:scale-95"
+>
+  <Icon className="h-5 w-5" aria-hidden="true" />
+</a>

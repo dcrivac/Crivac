@@ -1,0 +1,46 @@
+[
+  {
+    "image": "studio",
+    "name": "Crivac Creations",
+    "tagline": "Quality apps and games, built with Claude."
+  },
+  {
+    "image": "clipso",
+    "name": "Clipso",
+    "tagline": "Keeps what you copy and helps you find it later.",
+    "caption": "Sample data, Pro feature",
+    "picture": "/projects/clipso/card.webp",
+    "sha256": "33dc7d711cda2e543081c58136e06477cbedeb89b416daa36cd6136967ad12f6"
+  },
+  {
+    "image": "quickroute",
+    "name": "QuickRoute",
+    "tagline": "Sorts a driver's delivery stops into a shorter route.",
+    "caption": "Sample data",
+    "picture": "/projects/quickroute/card.webp",
+    "sha256": "dad85bb984bddd8947912387b14a3b9b71853115a70b216a2717a9177d4825d8"
+  },
+  {
+    "image": "blackjack",
+    "name": "Velvet 21",
+    "tagline": "Free-play blackjack that teaches you the right move, and why.",
+    "picture": "/projects/blackjack/explanation.webp",
+    "sha256": "8e24f20789b987921aba01ffa3118b37e3051120d7eddc9070618ea0a513978e"
+  },
+  {
+    "image": "yard-picker-pro",
+    "name": "Yard Picker Pro",
+    "tagline": "Tells junkyard pickers which cars and parts are worth pulling.",
+    "caption": "Sample data",
+    "picture": "/projects/yard-picker-pro/card.webp",
+    "sha256": "8105c47275d8804dcd3bc17fff2058392aefc7f2f69d8dd7a06ec84ba0ae0a2e"
+  },
+  {
+    "image": "pdftoexcel-pro",
+    "name": "PDFtoExcel Pro",
+    "tagline": "Turns tables in PDFs, even scans, into Excel files.",
+    "caption": "Sample data",
+    "picture": "/projects/pdftoexcel-pro/card.webp",
+    "sha256": "9af93a0c4657c49b29249134b78a0457ddff7e58eb6d78bd08cec208815fbe98"
+  }
+]

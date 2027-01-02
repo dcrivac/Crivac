@@ -1,0 +1,107 @@
+---
+import SectionHeading from '@/components/site/SectionHeading.astro'
+import Page from '@/src/layouts/Page.astro'
+
+const heading = 'mt-10 mb-3 text-2xl font-normal text-white'
+const link = 'text-emerald-400 underline underline-offset-4'
+---
+
+<Page
+  title="Privacy | Crivac Creations"
+  description="What the forms on crivac.com send, what Cloudflare collects, and how to ask me to delete your information."
+  path="/privacy"
+>
+  <main class="mx-auto max-w-2xl px-6 pt-32 pb-20 text-gray-300">
+    <SectionHeading
+      as="h1"
+      accent="purple"
+      title="Privacy"
+      lead="What this site collects, and what I do with it."
+    />
+
+    <h2 class="mb-3 text-2xl font-normal text-white">What the Forms Send</h2>
+    <p>
+      The contact form sends your first name, last name, email address, subject and message. The
+      form that asks me to email you when an app is ready sends your email address and the name of
+      the app.
+    </p>
+
+    <h2 class={heading}>What I Do With It</h2>
+    <p>I use it only to reply to you, or to tell you that an app is ready.</p>
+
+    <h2 class={heading}>Who Delivers It</h2>
+    <p>
+      Both forms are delivered by{' '}
+      <a href="https://web3forms.com/" class={link}>
+        Web3Forms
+      </a>
+      . Your browser sends what you type to Web3Forms directly. Web3Forms emails it to me and also
+      keeps a copy.
+    </p>
+    <p class="mt-3">
+      Web3Forms may also store your IP address, browser details, the time and the page you came
+      from. It may pass your IP address and email address to spam-checking services. Read the{' '}
+      <a href="https://web3forms.com/privacy" class={link}>
+        Web3Forms privacy policy
+      </a>
+      .
+    </p>
+
+    <h2 class={heading}>Cookies and Analytics</h2>
+    <p>
+      I have not added advertising, cookies or analytics of my own. Cloudflare, which runs this
+      site's servers, can add three scripts to its pages.
+    </p>
+    <p class="mt-3">
+      Web Analytics counts page views and measures how fast pages load and react. I can see the
+      totals. Your browser sends Cloudflare the address of the page, the page you came from,
+      timings, and some details about your browser and device. It can also say which part of the
+      page was the largest to appear, which part moved most while it loaded, and which part you
+      clicked or typed in when it timed how fast the page reacted. Cloudflare says this uses no
+      cookies and does not store your IP address.
+    </p>
+    <p class="mt-3">
+      A bot check looks for automated programs. It runs in your browser and sends data to
+      Cloudflare. It can set a cookie called cf_clearance, which holds the result.
+    </p>
+    <p class="mt-3">
+      The third script is for AI agents. It offers an agent working in your browser two tools for
+      finding out where a picture came from. In a browser without that feature, it does nothing. In
+      a browser with it, the script contacts this site when a page loads. If an agent uses a tool,
+      the script can tell Cloudflare the tool's name, how long it took and whether it worked.
+    </p>
+    <p class="mt-3">
+      If a connection to the site fails, your browser may report that to Cloudflare. Read the{' '}
+      <a href="https://www.cloudflare.com/privacypolicy/" class={link}>
+        Cloudflare privacy policy
+      </a>
+      .
+    </p>
+
+    <h2 class={heading}>Server Logs</h2>
+    <p>
+      The site runs on Cloudflare, which handles every request for a page. I have request logging
+      turned on there. A log can include the web address (URL) of the page you asked for, your IP
+      address and browser details. Logs are kept for up to 7 days.
+    </p>
+
+    <h2 class={heading}>Deleting Your Information</h2>
+    <p>
+      Email{' '}
+      <a href="mailto:admin@crivac.com" class={link}>
+        admin@crivac.com
+      </a>{' '}
+      and ask me to delete what you sent. That covers both the email in my inbox and the copy
+      Web3Forms keeps.
+    </p>
+
+    <h2 class={heading}>My Apps</h2>
+    <p>
+      This page is about crivac.com. Apps have their own policies, such as the{' '}
+      <a href="/quickroute/privacy" class={link}>
+        QuickRoute privacy policy
+      </a>
+      .
+    </p>
+  </main>
+</Page>

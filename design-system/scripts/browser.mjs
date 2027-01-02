@@ -11,6 +11,8 @@ const types = {
   '.css': 'text/css',
   '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.json': 'application/json',
 }
 
 export const components = fs
@@ -39,21 +41,30 @@ function preview(component) {
   )
 }
 
-// Uploaded images are named by id in the previews. design-system.json says which file each id is.
+// Uploaded images are named by id in the previews. design-system.json says which file each id is: an icon, or a
+// picture by its path in public/projects/.
 function upload(id) {
   const groups = JSON.parse(read('design-system.json')).assetGroups
   const file = Object.values(groups)
     .flatMap((group) => Object.values(group.files))
     .find((f) => f.blob === id)
-  if (!file) return null
+  if (!file) throw new Error(`design-system.json has no file with the id ${id}`)
   const dir = file.name.endsWith('.svg')
     ? path.join(root, 'icons')
     : path.join(site, 'public/projects')
-  return path.join(dir, file.name)
+  const found = path.join(dir, file.name)
+  if (!fs.existsSync(found)) throw new Error(`${file.name}, id ${id}, is not in ${dir}`)
+  return found
 }
 
 export const previewUrl = (component) => `http://design-system.test/${component}`
-export const siteUrl = 'http://site.test/'
+export const siteUrl = 'http://site.test'
+
+// As the site's Worker does: /contact is contact.html, and a folder is not a page
+function sitePage(pathname) {
+  const file = path.join(site, 'dist', pathname === '/' ? 'index.html' : pathname)
+  return path.extname(file) ? file : `${file}.html`
+}
 
 export async function open(options) {
   const browser = await chromium.launch()
@@ -67,10 +78,17 @@ export async function open(options) {
         ? route.fulfill({ body: fs.readFileSync(file), contentType: types[path.extname(file)] })
         : route.fulfill({ status: 404 })
     if (url.host === 'site.test') {
-      return send(path.join(site, 'dist', url.pathname === '/' ? 'index.html' : url.pathname))
+      return send(sitePage(url.pathname))
     }
     if (url.host !== 'design-system.test') return route.abort()
-    if (url.pathname.startsWith('/_blob/')) return send(upload(url.pathname.slice(7)))
+    if (url.pathname.startsWith('/_blob/')) {
+      try {
+        return send(upload(url.pathname.slice(7)))
+      } catch (error) {
+        errors.push(error.message) // render and check both fail on these
+        return route.fulfill({ status: 404 })
+      }
+    }
     const component = url.pathname.slice(1)
     if (!components.includes(component)) return route.fulfill({ status: 404 })
     return route.fulfill({ body: preview(component), contentType: types['.html'] })

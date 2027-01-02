@@ -1,4 +1,4 @@
-<!-- @dsCard group="Forms" height=356 -->
+<!-- @dsCard group="Forms" height=403 -->
 <!doctype html>
 <html lang="en"><body style="margin:0">
 <div class="dark bg-black text-white p-6" id="root"></div>
@@ -7,6 +7,6 @@ const h = React.createElement, C = window.Crivac, I = C.Icons;
 ReactDOM.createRoot(document.getElementById('root')).render(h(C.Card, { className: 'border-white/10 bg-gray-900/50 p-8' }, h('div', { className: 'space-y-6' },
   h(C.FormField, { label: 'First Name', placeholder: 'Your first name' }),
   h(C.FormField, { label: 'Email', type: 'email', defaultValue: 'david@', error: 'Please enter a valid email address' }),
-  h(C.FormField, { label: 'Message', multiline: true, placeholder: 'Tell me about your project...' }))));
+  h(C.FormField, { label: 'Message', multiline: true, placeholder: 'What would you like to ask or tell me?' }))));
 </script>
 </body></html>

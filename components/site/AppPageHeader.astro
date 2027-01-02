@@ -1,0 +1,39 @@
+---
+import { ArrowDown } from 'lucide-react'
+import type { StudioApp } from '@/src/data/apps'
+import ButtonLink from './ButtonLink.astro'
+import StatusBadge from './StatusBadge.astro'
+
+interface Props {
+  app: StudioApp
+}
+
+const { name, status, tagline, action, platforms } = Astro.props.app
+---
+
+<div class="mx-auto max-w-5xl px-6 pt-28 pb-16">
+  <a
+    href="/#apps"
+    class="inline-flex items-center gap-2 rounded-sm py-1 text-gray-400 transition-colors duration-200 hover:text-white focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring/50"
+  >
+    <ArrowDown className="h-4 w-4 rotate-90" aria-hidden="true" />
+    Apps
+  </a>
+  <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+    <h1 class="text-4xl font-normal text-white md:text-5xl">{name}</h1>
+    <StatusBadge status={status} />
+  </div>
+  <p class="mt-4 max-w-2xl text-xl text-balance text-gray-300">{tagline}</p>
+  <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+    {action.kind === 'link' ? (
+      <ButtonLink href={action.href} variant="gradient">
+        {action.label}
+      </ButtonLink>
+    ) : (
+      <ButtonLink href="#notify" variant="gradient">
+        Email Me When It's Ready
+      </ButtonLink>
+    )}
+    {platforms.length > 0 && <p class="text-gray-400">{platforms.join(' · ')}</p>}
+  </div>
+</div>

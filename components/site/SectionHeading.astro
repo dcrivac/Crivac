@@ -1,0 +1,26 @@
+---
+interface Props {
+  title: string
+  lead?: string
+  id?: string
+  as?: 'h1' | 'h2'
+  /** emerald on gray-900 grounds, purple on black ones */
+  accent?: 'emerald' | 'purple'
+}
+
+const { title, lead, id, as: Heading = 'h2', accent = 'emerald' } = Astro.props
+---
+
+<div class="mb-16 text-center">
+  <Heading id={id} class="mb-6 text-4xl font-normal text-balance text-white md:text-5xl">
+    {title}
+  </Heading>
+  <div
+    data-accent={accent}
+    class:list={[
+      'mx-auto h-1 w-24 bg-gradient-to-r',
+      accent === 'purple' ? 'from-purple-400 to-pink-400' : 'from-emerald-400 to-blue-400',
+    ]}
+  ></div>
+  {lead && <p class="mx-auto mt-6 max-w-2xl text-balance text-gray-400">{lead}</p>}
+</div>

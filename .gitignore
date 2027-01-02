@@ -21,3 +21,9 @@ php_errorlog
 .DS_Store
 .vscode/
 .idea/
+
+# Tool caches and test output
+.astro/
+.wrangler/
+test-results/
+playwright-report/

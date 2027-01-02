@@ -1,0 +1,10 @@
+<!-- @dsCard group="Forms" height=144 -->
+<!doctype html>
+<html lang="en"><body style="margin:0">
+<div class="dark bg-black text-white p-6" id="root"></div>
+<script>
+const h = React.createElement, C = window.Crivac, I = C.Icons;
+ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'mx-auto max-w-md' },
+  h(C.NotifyForm, { appName: 'QuickRoute', onSend: () => new Promise((done) => setTimeout(() => done(true), 800)) })));
+</script>
+</body></html>

@@ -31,6 +31,19 @@
    "name": "Projects",
    "tile": "l",
    "order": [
+    "clipso/card.webp",
+    "clipso/history.webp",
+    "clipso/smart-search.webp",
+    "clipso/tag-filter.webp",
+    "quickroute/card.webp",
+    "quickroute/optimized-route.webp",
+    "blackjack/explanation.webp",
+    "blackjack/strategy-chart.webp",
+    "yard-picker-pro/card.webp",
+    "yard-picker-pro/pull-list-ranked.webp",
+    "yard-picker-pro/pull-list-profit.webp",
+    "pdftoexcel-pro/card.webp",
+    "pdftoexcel-pro/main-window.webp",
     "pdftoexcel-pro.webp",
     "clipso.webp",
     "yard-picker-pro.webp",
@@ -40,6 +53,84 @@
     "portfolio-website.webp"
    ],
    "files": {
+    "clipso/card.webp": {
+     "name": "clipso/card.webp",
+     "blob": "d378735b3bc47f73a3743249b979df4c",
+     "size": 35424,
+     "type": "image/webp"
+    },
+    "clipso/history.webp": {
+     "name": "clipso/history.webp",
+     "blob": "d0d942beafdfdb8cf3db024af61d8a60",
+     "size": 41690,
+     "type": "image/webp"
+    },
+    "clipso/smart-search.webp": {
+     "name": "clipso/smart-search.webp",
+     "blob": "b6c7bd425b9659ffff4218c9eafe0723",
+     "size": 21548,
+     "type": "image/webp"
+    },
+    "clipso/tag-filter.webp": {
+     "name": "clipso/tag-filter.webp",
+     "blob": "0f6c2614e78382c0c081779ff852b031",
+     "size": 38730,
+     "type": "image/webp"
+    },
+    "quickroute/card.webp": {
+     "name": "quickroute/card.webp",
+     "blob": "30a7f8fea8becb73cb96a1d75f85b40a",
+     "size": 22742,
+     "type": "image/webp"
+    },
+    "quickroute/optimized-route.webp": {
+     "name": "quickroute/optimized-route.webp",
+     "blob": "d1d9170ec5f2aef1755c958fd9047559",
+     "size": 39364,
+     "type": "image/webp"
+    },
+    "blackjack/explanation.webp": {
+     "name": "blackjack/explanation.webp",
+     "blob": "a5893b97f6e1ecb3f36e142955d6b4ee",
+     "size": 73656,
+     "type": "image/webp"
+    },
+    "blackjack/strategy-chart.webp": {
+     "name": "blackjack/strategy-chart.webp",
+     "blob": "4182037f8bfea8e62e8295e985a4fb1a",
+     "size": 79054,
+     "type": "image/webp"
+    },
+    "yard-picker-pro/card.webp": {
+     "name": "yard-picker-pro/card.webp",
+     "blob": "78474f05fc4ac1a87b8daef2af3f76bb",
+     "size": 20522,
+     "type": "image/webp"
+    },
+    "yard-picker-pro/pull-list-ranked.webp": {
+     "name": "yard-picker-pro/pull-list-ranked.webp",
+     "blob": "64c2b62a6460873c1cccf717cb788732",
+     "size": 60604,
+     "type": "image/webp"
+    },
+    "yard-picker-pro/pull-list-profit.webp": {
+     "name": "yard-picker-pro/pull-list-profit.webp",
+     "blob": "f874b78a66eaf07f55a709e0996f1361",
+     "size": 48960,
+     "type": "image/webp"
+    },
+    "pdftoexcel-pro/card.webp": {
+     "name": "pdftoexcel-pro/card.webp",
+     "blob": "3ab794ae5f0d7d1547ae682d19d7051d",
+     "size": 13986,
+     "type": "image/webp"
+    },
+    "pdftoexcel-pro/main-window.webp": {
+     "name": "pdftoexcel-pro/main-window.webp",
+     "blob": "4eef9ff8dbcb1500c9fef807190fa59d",
+     "size": 18322,
+     "type": "image/webp"
+    },
     "pdftoexcel-pro.webp": {
      "name": "pdftoexcel-pro.webp",
      "blob": "188bdb3c426e7bffb3b958213384bb96",
@@ -90,8 +181,6 @@
    "order": [
     "github.svg",
     "mail.svg",
-    "phone.svg",
-    "map-pin.svg",
     "external-link.svg",
     "arrow-down.svg",
     "loader.svg",
@@ -113,18 +202,6 @@
      "name": "mail.svg",
      "blob": "48cc88e85a4752ab64536ff9aee1f7db",
      "size": 296,
-     "type": "image/svg+xml"
-    },
-    "phone.svg": {
-     "name": "phone.svg",
-     "blob": "43333fab754b2c4bd28d17715aa170e1",
-     "size": 485,
-     "type": "image/svg+xml"
-    },
-    "map-pin.svg": {
-     "name": "map-pin.svg",
-     "blob": "d217ec7200cc21abe3643dcd6cca8535",
-     "size": 339,
      "type": "image/svg+xml"
     },
     "external-link.svg": {
@@ -191,8 +268,8 @@
  },
  "lastChange": {
   "by": "David Crivac",
-  "at": "2027-01-01T13:18:02.000Z",
+  "at": "2027-01-01T20:29:47.000Z",
   "via": "GitHub · dcrivac/Crivac",
-  "note": "Form fields pass their ref on, so form libraries can read them"
+  "note": "Matches the new studio site: app pages, notify form, Beta badge and new app pictures"
  }
 }

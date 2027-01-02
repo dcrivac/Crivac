@@ -5,9 +5,9 @@
 <script>
 const h = React.createElement, C = window.Crivac, I = C.Icons;
 ReactDOM.createRoot(document.getElementById('root')).render(h('div', { className: 'flex flex-wrap items-center gap-6' },
-  h(C.BrandButton, null, 'View My Work'),
+  h(C.BrandButton, { href: '#' }, 'Get Clipso'),
   h(C.BrandButton, { variant: 'solid', className: 'px-8' }, 'Send Message'),
   h(C.BrandButton, { variant: 'solid', className: 'px-8', loading: true }),
-  h(C.BrandButton, { variant: 'outline', href: '#' }, 'View More on GitHub')));
+  h(C.BrandButton, { variant: 'outline', href: '#' }, 'See How I Build')));
 </script>
 </body></html>

@@ -1,0 +1,41 @@
+---
+import { navItems } from '@/src/data/nav'
+
+const links = [
+  { label: 'admin@crivac.com', href: 'mailto:admin@crivac.com' },
+  { label: 'GitHub', href: 'https://github.com/dcrivac' },
+  { label: 'Privacy', href: '/privacy' },
+]
+
+const linkStyle =
+  'inline-block rounded-sm py-1 transition-colors duration-200 hover:text-white focus-visible:text-white focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-ring/50'
+---
+
+<footer class="border-t border-white/10 bg-black">
+  <div class="mx-auto max-w-7xl px-6 py-12 text-center">
+    <nav aria-label="Footer">
+      <ul class="flex flex-wrap justify-center gap-x-5 gap-y-3 text-gray-300 sm:gap-x-8">
+        {navItems.map(({ label, href }) => (
+          <li>
+            <a href={href} class={linkStyle}>
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <ul class="mt-4 flex flex-wrap justify-center gap-x-5 gap-y-3 text-sm sm:gap-x-8 text-gray-400">
+      {links.map(({ label, href }) => (
+        <li>
+          <a href={href} class={linkStyle}>
+            {label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="mx-auto mt-8 max-w-2xl text-sm text-balance text-gray-400">
+      Claude is made by Anthropic. Crivac Creations is independent and not affiliated with
+      Anthropic.
+    </p>
+  </div>
+</footer>
